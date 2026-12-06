@@ -1,10 +1,10 @@
 # Single-trial P300 classification with machine learning and EEGNet
 
-Final English submission: [PDF](../docs/EEG_Final_Report_EN.pdf) and [LaTeX](../docs/EEG_Final_Report_EN.tex). All EEGNet values below use the final five-fold run.
+Final English submission: [PDF](EEG_Final_Report_EN.pdf) and [LaTeX](EEG_Final_Report_EN.tex). All EEGNet values below use the final five-fold run.
 
 ## Abstract
 
-On 21,878 correct standard/target trials from 39 task-compliant participants, EEGNet achieves balanced accuracy 0.903 ± 0.021, ROC-AUC 0.970 ± 0.013 and average precision 0.865 ± 0.045. It exceeds 128-channel LDA (ROC-AUC 0.949 ± 0.022). A no-button distractor–standard control reaches ROC-AUC 0.926 ± 0.015. Saliency evaluated only on positive outer-test inputs has a target peak at 504 ms, 40.7% mass in 300–600 ms and pooled spatial r = 0.253. These controls support stimulus discrimination with partial physiological interpretability; target-specific motor contributions remain unresolved.
+On 21,878 correct standard/target trials from 39 task-compliant participants, EEGNet achieves balanced accuracy 0.903 ± 0.021, ROC-AUC 0.970 ± 0.013 and average precision 0.865 ± 0.045. It exceeds 128-channel LDA (ROC-AUC 0.949 ± 0.022). A no-button distractor–standard control reaches ROC-AUC 0.926 ± 0.015. Saliency evaluated only on positive outer-test inputs has a target peak at 504 ms, 40.7% mass in 300–600 ms and pooled spatial r = 0.253. Quantitative leakage and overfitting audits confirm zero participant overlap, independent per-fold scaling, chance-level 30-permutation null performance (p = 0.0323), artificial inflation and 5–6× variance collapse under trial-wise `StratifiedKFold`, and checkpoint restoration before validation-loss divergence across all five folds. These controls support stimulus discrimination with partial physiological interpretability; target-specific motor contributions remain unresolved.
 
 ## 1. Research questions
 
@@ -121,6 +121,18 @@ Target fold spatial r ranges from 0.057 to 0.289 (window-matched 300–600 ms po
 ![OOF no-button controls](figures/eegnet_controls_oof.png)
 ![Test-only saliency and OOF ERP](figures/eegnet_controls_topomaps.png)
 
+### Data-leakage and overfitting verification
+
+An automated audit (`src/ml/leakage_overfitting_audit.py`; full Vietnamese companion notes in `docs/SUPPLEMENTARY_LEAKAGE_OVERFITTING_REPORT.md`) verifies all five outer folds, all ten EEGNet training histories and two active ML leakage tests:
+
+- **Learning curves and checkpoint control:** EEGNet (3,930 parameters) trains on 14,748–15,168 trials per fold (3.75–3.86 trials/parameter). Validation loss rebounds after its minimum in 5/5 target folds (+0.0141 to +0.0374; training loss keeps dropping in 3/5 folds), widening the mean `val − train` gap 2.44× from `+0.0134` at restored checkpoints (epochs 39, 41, 48, 38, 32; fold 5 early-stopped at 47) to `+0.0328` at the final epoch. The distractor control replicates this (3/5 folds early-stopped at epochs 46, 42, 37; gap widens 2.59× from `+0.0156` to `+0.0405`).
+- **Cross-participant generalisation and fold-independent scaling:** Mean ROC-AUC shifts systematically from `0.9861 ± 0.0023` (trial-stratified inner val) to `0.9696 ± 0.0131` (unseen outer test, −0.0165; BA `0.9435 → 0.9033`, −0.0402; distractor AUC `0.9516 → 0.9264`, −0.0252). Across all 39 unseen individuals, per-subject EEGNet AUC averages `0.975 ± 0.033` (median 0.985; 35/39 > 0.95, keeping difficult cases like `sub-07` 0.863). Training-subset global scaling SD varies independently per fold (target `7.022–7.167 µV`; distractor `7.031–7.182 µV`).
+- **Active leakage verification (30-permutation test & protocol ablation):** Outer `GroupKFold` has 0 overlapping participants across all 5 folds. Under 30 label-shuffling permutations (`y_train` only), both shrinkage LDA (`0.4942 ± 0.0212` AUC, `0.1386 ± 0.0077` AP) and logistic regression (`0.5041 ± 0.0172` AUC, `0.1431 ± 0.0070` AP) collapse to theoretical chance (0/30 exceed observed scores; empirical `p = 0.0323`). In protocol ablation, pre-split global scaling changes scores negligibly (`ΔAUC ≤ 0.0001`), whereas participant overlap under `StratifiedKFold` (39/39 overlapping subjects) inflates LDA (`+0.0076` AUC, `+0.0216` AP), logistic regression (`+0.0121` AUC, `+0.0280` AP) and nonlinear Random Forest (`+0.0217` AUC, `+0.0623` AP, `+3.79 pp` BA) while shrinking cross-fold ROC-AUC SD 5–6× (`0.021–0.025 → 0.0035–0.0049`).
+
+![EEGNet 5-fold learning curves](figures/fig1_eegnet_learning_curves.png)
+![Inner validation vs unseen outer test, 39-subject AUC and fold scales](figures/fig2_validation_vs_test_and_subjects.png)
+![30-permutation null test and GroupKFold vs StratifiedKFold ablation](figures/fig3_level2_permutation_and_ablation.png)
+
 ## 7. Direct answers and limitations
 
 **RQ1:** EEGNet reaches ROC-AUC 0.970, balanced accuracy 90.3% and AP 0.865 on unseen outer-test participants.
@@ -143,7 +155,7 @@ Limits: trial-based inner validation, non-grouped SVM probability estimation, no
 | Đồng Minh Đức | EEGNet and interpretability | 17.67% |
 | Total | | 100% |
 
-Shares follow `docs/contributions.md` and sum exactly to 100%. Eleven unit tests passed. A verification script recomputes the five-fold metrics, participant scores, ERP statistics, feature rankings and saliency pooling from the saved predictions. Main evidence: `results/tables/eegnet_controls/manifest.json`, task summaries, per-fold records and OOF arrays; canonical `baseline_metrics.csv`, `baseline_oof.npz`, `eegnet_metrics_real.csv`, `eegnet_folds_real.csv`, `eegnet_oof_real.npz`, `eegnet_saliency_real.npz`; `lda_channel_controls.csv`; `ml_vs_dl_per_subject.csv`, `ml_vs_dl_paired.json`; `report_verification.json`.
+Shares follow `docs/contributions.md` and sum exactly to 100%. Fifteen unit tests passed (including `tests/test_leakage.py`). Verification scripts recompute the five-fold metrics, participant scores, ERP statistics, feature rankings, saliency pooling, learning-curve checkpoints, permutation test and leakage ablation from the saved outputs. Main evidence: `results/tables/eegnet_controls/manifest.json`, task summaries, per-fold records and OOF arrays; canonical `baseline_metrics.csv`, `baseline_oof.npz`, `eegnet_metrics_real.csv`, `eegnet_folds_real.csv`, `eegnet_oof_real.npz`, `eegnet_saliency_real.npz`; `lda_channel_controls.csv`; `ml_vs_dl_per_subject.csv`, `ml_vs_dl_paired.json`; `report_verification.json`; `results/tables/supplementary_audit/`.
 
 ```bash
 python -m src.preprocessing.audit_epochs
@@ -152,6 +164,7 @@ python -m src.ml.report_controls
 python -u -m src.dl.report_controls --epochs 50 --batch-size 64
 python -m src.dl.finalize_results
 python -m src.verify_report
+python -m src.ml.leakage_overfitting_audit --n-permutations 30
 python -m unittest discover -s tests
 ```
 

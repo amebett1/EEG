@@ -12,7 +12,7 @@
 \renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
 \usepackage{needspace}
 \usepackage[unicode,hidelinks]{hyperref}
-\graphicspath{{docs/report_figures/}{report_figures/}{report/figures/}{../report/figures/}}
+\graphicspath{{docs/figures/}{figures/}}
 \hypersetup{pdftitle={Single-trial P300 classification: feature-based machine learning and EEGNet},pdfauthor={Nguyễn Văn Vũ; Thái Nguyễn Hoàng Bách; Trương Huy Hoàng; Nguyễn Công Kiên; Nguyễn Việt Đức; Đồng Minh Đức}}
 \setlength{\parindent}{1.3em}
 \setlength{\parskip}{2pt}
@@ -75,7 +75,7 @@ Nguyễn Công Kiên, Nguyễn Việt Đức, Đồng Minh Đức\par}
 {23 November 2026}
 \end{center}
 \begin{abstract}
-We analyse single-trial standard-versus-target classification in the Nencki--Symfonia visual oddball task using 39 task-compliant participants, 21,878 correct trials (13.49\% targets) and preprocessed 128-channel epochs at 250 Hz. The equal-participant-weight parietal target--standard effect is $5.05\pm2.28\,\mu$V in 300--500 ms. Under five-fold participant-wise evaluation, EEGNet achieves balanced accuracy $0.903\pm0.021$, ROC-AUC $0.970\pm0.013$ and average precision $0.865\pm0.045$. A matched 128-channel shrinkage-LDA control reaches ROC-AUC $0.949\pm0.022$, showing that electrode count alone does not explain the network's advantage. Five further EEGNet models discriminate correct distractors from standards, with neither class involving a button press, reaching ROC-AUC $0.926\pm0.015$. Saliency is computed only on positive test inputs in each outer fold. The pooled target profile peaks at 504 ms, places 40.7\% mass in 300--600 ms and correlates with the OOF ERP contrast at $r=0.253$. These controls establish discrimination without a motor-response contrast and explain part of the classifier's temporal and spatial sensitivity. Specific motor contributions to target decoding remain unresolved because stimulus identity and relevance also differ.
+We analyse single-trial standard-versus-target classification in the Nencki--Symfonia visual oddball task using 39 task-compliant participants, 21,878 correct trials (13.49\% targets) and preprocessed 128-channel epochs at 250 Hz. The equal-participant-weight parietal target--standard effect is $5.05\pm2.28\,\mu$V in 300--500 ms. Under five-fold participant-wise evaluation, EEGNet achieves balanced accuracy $0.903\pm0.021$, ROC-AUC $0.970\pm0.013$ and average precision $0.865\pm0.045$. A matched 128-channel shrinkage-LDA control reaches ROC-AUC $0.949\pm0.022$, showing that electrode count alone does not explain the network's advantage. Five further EEGNet models discriminate correct distractors from standards, with neither class involving a button press, reaching ROC-AUC $0.926\pm0.015$. Saliency is computed only on positive test inputs in each outer fold. The pooled target profile peaks at 504 ms, places 40.7\% mass in 300--600 ms and correlates with the OOF ERP contrast at $r=0.253$. Quantitative leakage and overfitting audits confirm zero participant overlap, independent per-fold scaling, chance-level 30-permutation null performance ($p=0.0323$), artificial inflation and 5--6$\times$ variance collapse under trial-wise \code{StratifiedKFold}, and checkpoint restoration before validation-loss divergence across all five folds. These controls establish discrimination without a motor-response contrast and explain part of the classifier's temporal and spatial sensitivity. Specific motor contributions to target decoding remain unresolved because stimulus identity and relevance also differ.
 
 
 \end{abstract}
@@ -416,6 +416,58 @@ For distractors, saliency peaks at 524 ms with 43.9\% late mass and pooled $r=0.
 
 \fig[0.68]{eegnet_controls_topomaps.png}{Outer-test saliency and OOF ERP differences in 300--600 ms. Saliency and voltage have separate units and each task uses its own colour scales.}{fig:saliencytopo}
 
+\subsection{Data-leakage and overfitting verification}
+To verify empirically that outer-test results are neither inflated by data leakage nor degraded by overfitting, we audited all five outer folds, all ten EEGNet training histories and two active ML verification experiments (\code{src/ml/leakage_overfitting_audit.py}).
+
+\paragraph{Learning curves and checkpoint control (overfitting).}
+Each target fold trains 3,930 EEGNet parameters on 14,748--15,168 trials (3.75--3.86 training trials per parameter). Figure~\ref{fig:learningcurves} and Table~\ref{tab:learningcurves} summarise training and validation cross-entropy loss across all five folds under the exact checkpoint criterion ($\mathrm{val\_loss} < \mathrm{best\_loss} - 10^{-4}$). After the minimum validation loss, validation loss rebounds in 5/5 target folds ($+0.0141$ to $+0.0374$), while training loss continues decreasing in 3/5 folds (folds 1, 2 and 5) and fluctuates near saturation in folds 3 and 4; the mean $\mathrm{val}-\mathrm{train}$ loss gap widens 2.44$\times$, from $+0.0134$ at the restored checkpoint to $+0.0328$ at the final epoch. Fold~5 triggers early stopping at epoch 47 (best epoch 32). All five evaluated target models restore weights from their optimal pre-divergence checkpoints (epochs 39, 41, 48, 38 and 32). The distractor control replicates this behaviour: 3/5 folds early-stop before epoch 50 (folds 3, 4 and 5 at epochs 46, 42 and 37), optimal checkpoints occur at epochs 46, 38, 31, 27 and 22, and the mean loss gap widens 2.59$\times$ ($+0.0156\to+0.0405$).
+
+\begin{table}[htbp]\centering
+\small\setlength{\tabcolsep}{3.6pt}
+\caption{Five-fold EEGNet target learning-curve audit: checkpoint restoration vs.\ final epoch and unseen outer-test AUC.}
+\label{tab:learningcurves}
+\begin{tabular}{ccccccc}
+\toprule
+Fold & Best / Run & Train loss & Val loss (peak) & Gap ($\mathrm{val}-\mathrm{train}$) & Val AUC & Outer AUC ($\Delta$)\\\midrule
+1 & 39 / 50 & $0.1326\to0.1207$ & $0.1372\to0.1637$ & $+0.0046\to+0.0217$ & 0.9872 & 0.9709 ($-0.0162$)\\
+2 & 41 / 50 & $0.1352\to0.1327$ & $0.1685\to0.2059$ & $+0.0333\to+0.0668$ & 0.9839 & 0.9808 ($-0.0031$)\\
+3 & 48 / 50 & $0.1300\to0.1347$ & $0.1367\to0.1508$ & $+0.0066\to+0.0053$ & 0.9884 & 0.9743 ($-0.0140$)\\
+4 & 38 / 50 & $0.1434\to0.1479$ & $0.1640\to0.1804$ & $+0.0206\to+0.0257$ & 0.9835 & 0.9750 ($-0.0085$)\\
+5 & 32 / 47 & $0.1413\to0.1221$ & $0.1433\to0.1683$ & $+0.0020\to+0.0446$ & 0.9877 & 0.9470 ($-0.0407$)\\\midrule
+Mean & --- & --- & --- & $+0.0134\to+0.0328$ & 0.9861 & 0.9696 ($-0.0165$)\\\bottomrule
+\end{tabular}\end{table}
+
+\fig[0.98]{fig1_eegnet_learning_curves.png}{EEGNet-8,2 training vs.\ validation cross-entropy loss across all five outer folds for target (top) and no-button distractor (bottom) tasks. Red markers indicate restored best checkpoints; shaded regions highlight post-minimum validation rebound (ES = early stopped).}{fig:learningcurves}
+
+\paragraph{Cross-participant generalisation and independent per-fold scaling.}
+Because the 15\% inner validation split is trial-stratified within the 31--32 training participants, the small $\mathrm{val}-\mathrm{train}$ loss gap primarily evidences control of within-cohort overfitting. Cross-participant generalisation is instead demonstrated on the 7--8 unseen outer-test participants per fold (Figure~\ref{fig:valtest}): target ROC-AUC moves systematically from $0.9861\pm0.0023$ on inner validation to $0.9696\pm0.0131$ on unseen participants ($-0.0165$; balanced accuracy $0.9435\to0.9033$, $-0.0402$; distractor AUC $0.9516\to0.9264$, $-0.0252$). Across all 39 unseen individuals, per-subject EEGNet ROC-AUC averages $0.975\pm0.033$ (median 0.985), with 35/39 exceeding 0.95 while retaining harder cases such as \code{sub-07} (0.863) and \code{sub-41} (0.894). Fold~5's larger drop ($-0.0407$ AUC) reflects genuine inter-subject variance rather than leakage. Moreover, EEGNet's global training-subset scaling SD varies independently across folds (target: 7.083, 7.048, 7.022, 7.167, 7.164\,$\mu$V; distractor: 7.091, 7.068, 7.031, 7.182, 7.181\,$\mu$V), confirming that normalisation parameters never inspect held-out test participants.
+
+\fig[0.98]{fig2_validation_vs_test_and_subjects.png}{(A) Systematic gap between trial-stratified inner validation and participant-disjoint outer test across five folds; (B) sorted per-subject outer-test ROC-AUC across all 39 unseen participants (35/39 above 0.95); (C) independent training-subset global scaling SDs across folds.}{fig:valtest}
+
+\paragraph{Active data-leakage verification: permutation test and ablation.}
+Outer \code{GroupKFold} has zero participant overlap across all five folds (7+8+8+8+8 = 39 unique test participants; 21,878 trials), and the stratified Dummy baseline matches theoretical chance (ROC-AUC $0.497\pm0.005$, AP $0.134\pm0.004$ vs.\ 13.49\% target prevalence). To test the full 402-feature pipeline directly, we ran a 30-iteration label-shuffling permutation test (permuting only $y_{\mathrm{train}}$ within each outer fold) and a three-protocol leakage ablation comparing clean \code{GroupKFold}, pre-split global standardisation and leaky trial-wise \code{StratifiedKFold} (39/39 overlapping participants per fold; Figure~\ref{fig:leakageaudit}, Table~\ref{tab:leakageaudit}). Under label permutation, both shrinkage LDA (null ROC-AUC $0.4942\pm0.0212$, null AP $0.1386\pm0.0077$) and logistic regression (null ROC-AUC $0.5041\pm0.0172$, null AP $0.1431\pm0.0070$) collapse to theoretical chance ($0/30$ permutations reach observed scores, empirical $p=1/31=0.0323$). In the ablation, pre-split global scaling produces negligible change ($\Delta\mathrm{AUC}\le0.0001$), whereas participant overlap under \code{StratifiedKFold} artificially inflates all classifiers—most strongly the higher-capacity nonlinear Random Forest ($+0.0217$ AUC, $+0.0623$ AP, $+3.79$ balanced-accuracy percentage points, nearly 3$\times$ the AP inflation of LDA)—while collapsing cross-fold ROC-AUC SD by 5--6$\times$ ($0.021\text{--}0.025\to0.0035\text{--}0.0049$).
+
+\begin{table}[htbp]\centering
+\small\setlength{\tabcolsep}{3.5pt}
+\caption{Active leakage verification on 402 features (39 participants, 21,878 trials): 30-permutation null test and protocol ablation.}
+\label{tab:leakageaudit}
+\begin{tabular}{llcccc}
+\toprule
+Model & Verification protocol & Overlap & Bal.\ acc. & ROC-AUC & AP\\\midrule
+LDA & 30-perm.\ null (\code{GroupKFold}) & 0 & $0.500\pm0.001$ & $0.494\pm0.021$ & $0.139\pm0.008$\\
+LR & 30-perm.\ null (\code{GroupKFold}) & 0 & $0.504\pm0.011$ & $0.504\pm0.017$ & $0.143\pm0.007$\\\midrule
+LDA & Clean \code{GroupKFold} (in-fold scaler) & 0 & $0.815\pm0.060$ & $0.947\pm0.022$ & $0.791\pm0.075$\\
+LDA & \code{GroupKFold} + global pre-split scaler & 0 & $0.815\pm0.060$ & $0.947\pm0.022$ & $0.791\pm0.075$\\
+LDA & Leaky \code{StratifiedKFold} & 39 & $0.830\pm0.007$ & $0.954\pm0.003$ & $0.812\pm0.017$\\\midrule
+LR & Clean \code{GroupKFold} (in-fold scaler) & 0 & $0.875\pm0.037$ & $0.946\pm0.021$ & $0.791\pm0.072$\\
+LR & \code{GroupKFold} + global pre-split scaler & 0 & $0.875\pm0.037$ & $0.946\pm0.021$ & $0.791\pm0.072$\\
+LR & Leaky \code{StratifiedKFold} & 39 & $0.898\pm0.006$ & $0.958\pm0.004$ & $0.819\pm0.011$\\\midrule
+RF & Clean \code{GroupKFold} & 0 & $0.638\pm0.041$ & $0.907\pm0.025$ & $0.652\pm0.046$\\
+RF & Leaky \code{StratifiedKFold} & 39 & $0.676\pm0.008$ & $0.928\pm0.005$ & $0.715\pm0.029$\\\bottomrule
+\end{tabular}\end{table}
+
+\fig[0.98]{fig3_level2_permutation_and_ablation.png}{(A) 30-iteration label-shuffling permutation test confirming chance-level null performance ($p=0.0323$) vs.\ observed scores; (B) leakage ablation showing artificial metric inflation and 5--6$\times$ variance collapse when participants overlap under \code{StratifiedKFold}.}{fig:leakageaudit}
+
 
 \section{Discussion}
 \noindent\textbf{RQ1:} EEGNet achieves ROC-AUC 0.970, balanced accuracy 90.3\% and AP 0.865 on unseen outer-test participants.
@@ -469,7 +521,7 @@ Total & & 100\%\\\bottomrule
 \end{minipage}\end{center}
 
 \subsection*{Verification and reproducibility note}
-The epoch audit passed for all 42 recordings, and all 402 feature rankings were reproduced. Eleven unit tests passed, covering control labels, participant folds and small-batch predictions and gradients. A verification script (\code{src/verify_report.py}) recomputes every reported metric, participant comparison, ERP statistic and saliency summary from the saved predictions; all ten EEGNet fold outputs were checked for test allocation, metrics and saliency pooling.
+The epoch audit passed for all 42 recordings, and all 402 feature rankings were reproduced. Fifteen unit tests passed, covering ERP criteria, control labels, participant folds, small-batch predictions/gradients and data-leakage prevention (\code{tests/test_leakage.py}). Two verification scripts (\code{src/verify_report.py} and \code{src/ml/leakage_overfitting_audit.py}) recompute every reported metric, participant comparison, ERP statistic, saliency summary, learning-curve checkpoint, permutation test and leakage ablation from the saved outputs; all ten EEGNet fold outputs were checked for test allocation, metrics and saliency pooling.
 
 \section*{Evidence and reproduction}
 \addcontentsline{toc}{section}{Evidence and reproduction}
@@ -491,6 +543,7 @@ Saliency and reference effect & \code{T/eegnet_saliency_real.npz}\\
 Channel controls & \code{src/ml/report_controls.py}; \code{T/lda_channel_controls.{csv,_oof.npz}}\\
 Verification and distractor ERPs & \code{src/verify_report.py}; \code{T/report_verification.json}\\
 EEGNet controls & \code{T/eegnet_controls/} (manifest, summaries, folds, OOF, gradients)\\
+Leakage \& overfitting audit & \code{src/ml/leakage_overfitting_audit.py}; \code{T/supplementary_audit/}; \code{tests/test_leakage.py}\\
 Member record & \code{docs/contributions.md}\\\bottomrule
 \end{tabularx}
 \end{minipage}\end{center}
@@ -503,6 +556,7 @@ python -m src.ml.report_controls
 python -u -m src.dl.report_controls --epochs 50 --batch-size 64
 python -m src.dl.finalize_results
 python -m src.verify_report
+python -m src.ml.leakage_overfitting_audit --n-permutations 30
 python -m unittest discover -s tests
 \end{verbatim}}
 \end{minipage}

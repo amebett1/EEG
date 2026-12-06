@@ -25,7 +25,7 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
 \usepackage{graphicx,booktabs,tabularx,array,amsmath,amssymb}
-\graphicspath{{images/}{figures/}}
+\graphicspath{{../figures/}{docs/figures/}}
 
 \definecolor{Navy}{HTML}{00346F}
 \definecolor{DeepNavy}{HTML}{002C6B}
@@ -568,7 +568,109 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 13: SUMMARY TABLE OF THE 3 RESEARCH QUESTIONS
+% SLIDE 13: OVERFITTING VERIFICATION — LEARNING CURVES (FIGURE 10)
+% ==============================================================================
+\begin{frame}{Overfitting verification: five-fold learning curves}
+  \framesubtitle{Pre-divergence checkpoint restoration across target and no-button distractor folds}
+  \begin{center}
+    \includegraphics[width=0.96\linewidth,height=32mm,keepaspectratio]{fig1_eegnet_learning_curves.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Target learning curves (5 outer folds)}
+      \begin{itemize}
+        \setlength{\itemsep}{0.45mm}
+        \scriptsize
+        \item Sample-to-parameter ratio: 3.75--3.86 training trials per parameter (14,748--15,168 / 3,930).
+        \item Validation loss rebounds in 5/5 folds ($+0.0141$ to $+0.0374$); weights restore at optimal pre-divergence checkpoints (ep.\ 39, 41, 48, 38, 32).
+        \item Mean $\mathrm{val}-\mathrm{train}$ gap widens $2.44\times$ ($+0.0134 \to +0.0328$); fold~5 early-stops at epoch~47.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Distractor replication and ML scaling}
+      \begin{itemize}
+        \setlength{\itemsep}{0.45mm}
+        \scriptsize
+        \item Distractor control replicates early stopping in 3/5 folds (ep.\ 46, 42, 37; optimal ep.\ 46, 38, 31, 27, 22; gap widens $2.59\times$, $+0.0156 \to +0.0405$).
+        \item Expanding shrinkage-LDA $10\times$ from 144 to 1,536 features improves unseen-subject AUC ($0.937 \to 0.949$) and AP ($+0.047$) without overfitting.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.5mm}
+  \fignote{EEGNet-8,2 training vs.\ validation cross-entropy loss across all 5 outer folds (red dot = restored checkpoint; ES = early stopped)}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 14: OVERFITTING & GENERALISATION — UNSEEN SUBJECTS & SCALES (FIGURE 11)
+% ==============================================================================
+\begin{frame}{Overfitting verification: unseen subjects and fold scales}
+  \framesubtitle{Inner-validation vs.\ outer-test gap, 39-participant stability, and fold-independent scaling}
+  \begin{center}
+    \includegraphics[width=0.96\linewidth,height=32mm,keepaspectratio]{fig2_validation_vs_test_and_subjects.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Validation vs.\ outer test and fold scales}
+      \begin{itemize}
+        \setlength{\itemsep}{0.45mm}
+        \scriptsize
+        \item Target AUC shifts systematically from inner val $0.986 \pm 0.002$ to unseen outer test $0.970 \pm 0.013$ ($-0.0165$; BA $0.944 \to 0.903$, $-0.040$).
+        \item Distractor AUC shifts similarly ($0.952 \to 0.926$, $-0.025$).
+        \item Training-subset global scaling SD varies across every fold (target 7.022--7.167~$\mu$V; distractor 7.031--7.182~$\mu$V), confirming test isolation.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{39-subject generalisation and caveats}
+      \begin{itemize}
+        \setlength{\itemsep}{0.45mm}
+        \scriptsize
+        \item Across all 39 unseen participants, EEGNet AUC averages $0.975 \pm 0.033$ (median 0.985), with 35/39 $> 0.95$ while retaining harder subjects (sub-07: 0.863; sub-41: 0.894).
+        \item Caveat: 15\% inner val is trial-stratified (tracks within-cohort fit; fold~5 drops $-0.041$); external dataset and multi-seed tests remain future work.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.5mm}
+  \fignote{(A) Inner validation vs.\ outer-test AUC; (B) sorted per-subject AUC ($N=39$); (C) independent per-fold scaling SDs ($\mu$V)}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 15: DATA-LEAKAGE VERIFICATION — PERMUTATION & ABLATION (FIGURE 12)
+% ==============================================================================
+\begin{frame}{Data-leakage verification: permutation test and ablation}
+  \framesubtitle{Zero participant overlap, chance-level null scores, and StratifiedKFold inflation}
+  \begin{center}
+    \includegraphics[width=0.92\linewidth,height=31mm,keepaspectratio]{fig3_level2_permutation_and_ablation.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Zero-overlap and permutation proof}
+      \begin{itemize}
+        \setlength{\itemsep}{0.45mm}
+        \scriptsize
+        \item Outer 5-fold GroupKFold has 0 overlapping subjects (39 unique test participants, 21,878 trials); Dummy hits chance ($0.497$ AUC, $0.134$ AP).
+        \item 30-permutation label shuffling collapses LDA ($0.494 \pm 0.021$ AUC, $0.139$ AP) and LR ($0.504 \pm 0.017$ AUC, $0.143$ AP) to chance ($p = 0.0323$, 0/30 exceed observed).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Leakage ablation (GroupKFold vs.\ Stratified)}
+      \begin{itemize}
+        \setlength{\itemsep}{0.45mm}
+        \scriptsize
+        \item Global pre-split scaling changes scores negligibly ($\Delta\text{AUC} \le 0.0001$), whereas mixing subjects across splits (39/39 overlap) inflates every model:
+        \item LDA $+0.008$ AUC / $+0.022$ AP; LR $+0.012$ / $+0.028$; nonlinear RF $+0.022$ AUC / $+0.062$ AP ($+3.8$ pp BA).
+        \item Participant leakage collapses cross-fold AUC SD 5--6$\times$ ($0.021\text{--}0.025 \to 0.0035\text{--}0.0049$), confirming GroupKFold is essential.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.5mm}
+  \fignote{30-iteration label-shuffling permutation test ($N=30$) and 3-protocol ablation on 402 features (39 participants, 21,878 trials)}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 16: SUMMARY TABLE OF THE 3 RESEARCH QUESTIONS
 % ==============================================================================
 \renewcommand{\sectionindex}{06}
 \begin{frame}{Summary of answers to the three research questions}
@@ -597,7 +699,7 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 14: CONCLUSION
+% SLIDE 17: CONCLUSION
 % ==============================================================================
 \begin{frame}
   \centering

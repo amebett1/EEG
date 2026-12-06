@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 from typing import Dict, List, Tuple
@@ -603,13 +604,22 @@ def main() -> None:
         json.dumps(full_report, indent=2) + "\n", encoding="utf-8"
     )
 
-    # Generate standalone figures
-    plot_learning_curves(AUDIT_FIG_DIR / "fig1_eegnet_learning_curves.png")
-    plot_val_test_and_subjects(lc_df, fold_audit, AUDIT_FIG_DIR / "fig2_validation_vs_test_and_subjects.png")
+    # Generate standalone figures and sync to unified docs/figures/
+    fig_names = [
+        "fig1_eegnet_learning_curves.png",
+        "fig2_validation_vs_test_and_subjects.png",
+        "fig3_level2_permutation_and_ablation.png",
+    ]
+    plot_learning_curves(AUDIT_FIG_DIR / fig_names[0])
+    plot_val_test_and_subjects(lc_df, fold_audit, AUDIT_FIG_DIR / fig_names[1])
     plot_level2_experiments(
         perm_df, perm_summary, ablation_df,
-        AUDIT_FIG_DIR / "fig3_level2_permutation_and_ablation.png",
+        AUDIT_FIG_DIR / fig_names[2],
     )
+    docs_fig_dir = ROOT / "docs" / "figures"
+    if docs_fig_dir.exists():
+        for fname in fig_names:
+            shutil.copyfile(AUDIT_FIG_DIR / fname, docs_fig_dir / fname)
 
     print("\nSaved supplementary audit outputs to:")
     print(f"  Tables : {AUDIT_TABLE_DIR}")

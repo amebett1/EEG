@@ -165,7 +165,7 @@ def main():
                  'lda_channel_controls_roc.png', 'eegnet_controls_oof.png',
                  'eegnet_controls_topomaps.png', 'baseline_roc_curves.png',
                  'baseline_pr_curves.png']:
-        for destination in [ROOT / 'report/figures', ROOT / 'docs/report_figures']:
+        for destination in [ROOT / 'docs/figures']:
             shutil.copyfile(FIG_DIR / name, destination / name)
     print('Current EEGNet evidence and figures replaced with the completed five-fold run.')
     print(json.dumps(row, indent=2))

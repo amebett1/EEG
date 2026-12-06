@@ -1,6 +1,6 @@
 # Báo cáo Bổ sung: Phân tích Định lượng Chứng minh Chống Rò rỉ Dữ liệu (Data Leakage) và Kiểm soát Quá khớp (Overfitting)
 
-> **Phạm vi tài liệu:** Đây là **báo cáo kỹ thuật bổ sung độc lập** phục vụ kiểm chứng và vấn đáp cho dự án môn **AIT3012 Neuroscience** (GS. Guy Nagels, VUB). Tài liệu này **không thay thế và không làm thay đổi** bất kỳ số liệu hay hình ảnh nào của báo cáo chính thức ([`docs/EEG_Final_Report_EN.pdf`](EEG_Final_Report_EN.pdf)) và bộ slide bảo vệ ([`slides/main.pdf`](../slides/main.pdf)).  
+> **Phạm vi tài liệu:** Đây là **tài liệu kỹ thuật chi tiết bằng tiếng Việt** đi kèm Mục 4.10 của báo cáo chính thức ([`docs/EEG_Final_Report_EN.pdf`](EEG_Final_Report_EN.pdf)) và Slide 13–15 của bộ slide bảo vệ ([`docs/slides/main.pdf`](slides/main.pdf)) cho môn **AIT3012 Neuroscience** (GS. Guy Nagels, VUB).  
 > **Mã nguồn tái lập:** [`src/ml/leakage_overfitting_audit.py`](../src/ml/leakage_overfitting_audit.py) · **Unit test chống rò rỉ:** [`tests/test_leakage.py`](../tests/test_leakage.py) · **Dữ liệu kiểm chứng:** [`results/tables/supplementary_audit/`](../results/tables/supplementary_audit/).
 
 **Bối cảnh thực nghiệm:** Phân loại sóng P300 đơn trial (Standard vs. Target) trên bộ dữ liệu thị giác Oddball Nencki–Symfonia (GigaDB 100990), gồm **39 đối tượng hợp lệ**, **21.878 trial** trả lời đúng (**18.927 standard — 86,51%**; **2.951 target — 13,49%**), tín hiệu 128 kênh lấy mẫu ở 250 Hz (−200 đến +1000 ms).
@@ -70,7 +70,7 @@ Toàn bộ các mô hình ML truyền thống (Dummy, Shrinkage LDA, Logistic Re
    * **Tác vụ Distractor:** Validation ROC-AUC = **0,9516 ± 0,0049** so với Outer Test ROC-AUC = **0,9264 ± 0,0154** (chênh lệch **−0,0252 AUC**).
    * *Ghi nhận minh bạch giới hạn nội bộ:* Hai bước nội bộ nằm hoàn toàn bên trong tập train — tách validation theo trial của EEGNet và hiệu chỉnh xác suất Platt của RBF SVM — chưa tách theo nhóm người; tuy không làm rò rỉ dữ liệu kiểm thử ngoài, khoảng tụt lớn hơn tại Fold 5 (**−0,0407 AUC**) minh họa rõ việc tách validation theo người (`GroupShuffleSplit`) là hướng cải tiến hợp lý cho các phiên bản sau.
 
-![So sánh Validation vs Outer Test, phân bố 39 đối tượng và hệ số chuẩn hóa từng fold](../results/figures/supplementary_audit/fig2_validation_vs_test_and_subjects.png)
+![So sánh Validation vs Outer Test, phân bố 39 đối tượng và hệ số chuẩn hóa từng fold](figures/fig2_validation_vs_test_and_subjects.png)
 *Hình 2: (A) Chênh lệch tự nhiên giữa validation nội bộ và outer test trên người mới ở 5 fold; (B) Phân bố ROC-AUC ngoài mẫu trên toàn bộ 39 người chưa từng gặp (35/39 vượt ngưỡng 0,95; giữ nguyên toàn bộ ca khó như `sub-07`); (C) Tham số chuẩn hóa độ lệch chuẩn toàn cục biến thiên độc lập theo từng fold huấn luyện.*
 
 ---
@@ -111,7 +111,7 @@ Chúng tôi so sánh trực tiếp 3 kịch bản đánh giá trên cùng dữ l
 1. **Rò rỉ đối tượng (`StratifiedKFold`) mới là nguồn sai lệch nghiêm trọng nhất — và làm tăng ảo mạnh nhất ở mô hình phi tuyến dung lượng cao:** Trong khi chuẩn hóa toàn cục trên tập đặc trưng đã ổn định hầu như không đổi điểm (`Δ ≤ 0,0001`), việc cho cùng một cá nhân xuất hiện ở cả train và test làm tăng ảo **+0,022 AUC, +0,062 AP và +3,79 điểm % Balanced Accuracy** ở Random Forest — cao gấp gần **3 lần** mức tăng ảo ở Shrinkage LDA (**+0,008 AUC, +0,022 AP**), do mô hình phi tuyến dễ ghi nhớ dấu vân tay nền EEG của từng cá nhân.
 2. **Rò rỉ đối tượng còn tạo ra ảo giác ổn định giả tạo:** Độ lệch chuẩn ROC-AUC qua 5 fold bị co hẹp giả tạo đi **5 đến 6 lần** (LDA: `0,0222 → 0,0035`; Logistic Regression: `0,0206 → 0,0036`; Random Forest: `0,0248 → 0,0049`) vì biến thiên giữa các cá nhân mới đã bị xóa nhòa khi mọi người đều có mặt trong cả 5 fold. Điều này khẳng định việc nhóm kiên quyết áp dụng `GroupKFold` là bắt buộc để báo cáo độ tổng quát hóa trung thực.
 
-![Kết quả thực nghiệm Mức 2: Kiểm định hoán vị 30 lần và Ablation GroupKFold vs StratifiedKFold](../results/figures/supplementary_audit/fig3_level2_permutation_and_ablation.png)
+![Kết quả thực nghiệm Mức 2: Kiểm định hoán vị 30 lần và Ablation GroupKFold vs StratifiedKFold](figures/fig3_level2_permutation_and_ablation.png)
 *Hình 3: (A) Phân bố điểm trên 30 lần hoán vị nhãn nằm gọn quanh mức ngẫu nhiên (`0,500` AUC và `0,135` AP), tách biệt hoàn toàn với hiệu năng thực tế (`0,947/0,946` AUC, `0,791` AP); (B) Rò rỉ đối tượng trong `StratifiedKFold` thổi phồng ảo cả AUC lẫn AP và thu hẹp giả tạo sai số giữa các fold, đặc biệt rõ ở Random Forest.*
 
 ---
@@ -140,7 +140,7 @@ Bảng dưới đây ghi nhận toàn bộ diễn biến thực nghiệm của h
 | **Fold 5** | 0,3854 / 0,2691 | **32 / 47** *(Dừng sớm)* | 0,1413 → 0,1221 | **0,1433** → **0,1683** *(0,1667)* | +0,0020 → +0,0446 | 0,9877 | **0,9470** | −0,0407 |
 | **Trung bình** | — | — | — | — | **+0,0134 → +0,0328** | **0,9861** | **0,9696** | **−0,0165** |
 
-![Đường cong mất mát huấn luyện và thẩm định EEGNet qua 5 fold cho cả hai tác vụ](../results/figures/supplementary_audit/fig1_eegnet_learning_curves.png)
+![Đường cong mất mát huấn luyện và thẩm định EEGNet qua 5 fold cho cả hai tác vụ](figures/fig1_eegnet_learning_curves.png)
 *Hình 1: Đường cong `train_loss` và `val_loss` của EEGNet-8,2 trên 5 fold cho cả tác vụ chính Target vs. Standard (hàng trên) và đối chứng Distractor vs. Standard 0% bấm nút (hàng dưới). Chấm đỏ và vạch đứt đứng đánh dấu epoch khôi phục trọng số tối ưu; vùng tô hồng là giai đoạn sau cực tiểu khi `val_loss` bật tăng trở lại.*
 
 **Các bằng chứng định lượng rút ra từ lịch sử huấn luyện (Hình 1):**

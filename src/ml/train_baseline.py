@@ -321,7 +321,7 @@ def run_pipeline(
     print(f"Saved PR curve: {pr_path}")
     print(f"Saved model comparison: {comp_path}")
 
-    report_fig_dir = ROOT / "report" / "figures"
+    report_fig_dir = ROOT / "docs" / "figures"
     if report_fig_dir.exists():
         plot_roc_curves(y, oof_probs_dict, report_fig_dir / "baseline_roc_curves.png")
         plot_pr_curves(y, oof_probs_dict, report_fig_dir / "baseline_pr_curves.png")

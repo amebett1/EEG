@@ -2,7 +2,7 @@
 
 Phân loại đơn trial standard và target trong nhiệm vụ oddball thị giác (Nencki-Symfonia, GigaDB 100990), môn AIT3012 Neuroscience (GS. Guy Nagels, VUB).
 
-Báo cáo nộp: [PDF tiếng Anh](docs/EEG_Final_Report_EN.pdf) · [nguồn LaTeX](docs/EEG_Final_Report_EN.tex) · [bản Markdown](report/REPORT_EN.md). Slide thuyết trình: [PDF Beamer (15 slide)](slides/main.pdf) · [nguồn Beamer](slides/main.tex) · [kịch bản 10 phút](slides/README.md). Phân công và tỷ lệ đóng góp: [docs/contributions.md](docs/contributions.md). Khung nháp & ngân hàng Q&A: [docs/presentation_slides.md](docs/presentation_slides.md).
+Báo cáo nộp: [PDF tiếng Anh](docs/EEG_Final_Report_EN.pdf) · [nguồn LaTeX](docs/EEG_Final_Report_EN.tex) · [bản Markdown](docs/REPORT_EN.md) · [báo cáo bổ sung chi tiết](docs/SUPPLEMENTARY_LEAKAGE_OVERFITTING_REPORT.md). Slide thuyết trình: [PDF Beamer (17 slide)](docs/slides/main.pdf) · [nguồn Beamer](docs/slides/main.tex) · [kịch bản 10 phút](docs/slides/README.md). Phân công và tỷ lệ đóng góp: [docs/contributions.md](docs/contributions.md). Khung nháp & ngân hàng Q&A: [docs/presentation_slides.md](docs/presentation_slides.md).
 
 ## Kết quả chính
 
@@ -34,14 +34,15 @@ EEG/
 │   └── figures/                      # ERP từng người và grand_average.png
 ├── docs/
 │   ├── EEG_Final_Report_EN.pdf/.tex  # Báo cáo tiếng Anh chính thức
-│   ├── report_figures/               # Hình dùng khi biên dịch LaTeX
+│   ├── REPORT_EN.md                  # Báo cáo tiếng Anh dạng Markdown
+│   ├── SUPPLEMENTARY_LEAKAGE_OVERFITTING_REPORT.md  # Báo cáo bổ sung chống leakage & overfitting
+│   ├── slides/
+│   │   ├── main.pdf/.tex             # Slide thuyết trình Beamer chính thức (17 slide, 16:9)
+│   │   └── README.md                 # Hướng dẫn biên dịch, kịch bản 10 phút & Q&A bảo vệ
+│   ├── figures/                      # Kho ảnh dùng chung duy nhất cho báo cáo, slide & báo cáo bổ sung
 │   ├── contributions.md              # Vai trò V1–V6, tỷ lệ đóng góp, nhật ký công việc
 │   ├── presentation_slides.md        # Khung nháp 8 slide ban đầu & ngân hàng Q&A
 │   └── dataset_cheatsheet.md         # Nguồn dataset
-├── slides/
-│   ├── main.pdf/.tex                 # Slide thuyết trình Beamer chính thức (15 slide, 16:9)
-│   ├── README.md                     # Hướng dẫn biên dịch, kịch bản 10 phút & Q&A bảo vệ
-│   └── images/                       # Logo UET/AI và 9 hình trích từ báo cáo chính thức
 ├── notebooks/
 │   ├── 00_explore_dataset.ipynb      # Khảo sát dữ liệu: 42 người, montage Colin27, tỉ lệ kích thích, RT
 │   ├── 01_preprocessing.ipynb        # V2: tải dữ liệu, kênh hỏng, ICA/ICLabel, lọc, epoch, QC
@@ -65,14 +66,11 @@ EEG/
 │   │   ├── report_controls.py        # EEGNet target và distractor, saliency trên người test (GPU)
 │   │   └── finalize_results.py       # Gộp lần chạy cuối thành bảng và hình chính thức
 │   └── verify_report.py              # Tính lại toàn bộ số liệu báo cáo
-├── tests/                            # 11 unit test (ERP, nhãn đối chứng, fold, saliency)
-├── results/
-│   ├── tables/                       # Bảng kết quả, dự đoán out-of-fold, eegnet_controls/
-│   ├── figures/                      # Toàn bộ hình kết quả
-│   └── models/                       # 10 checkpoint EEGNet của lần chạy cuối
-└── report/
-    ├── REPORT_EN.md                  # Báo cáo tiếng Anh dạng Markdown
-    └── figures/                      # Hình dùng trong báo cáo
+├── tests/                            # 15 unit test (ERP, nhãn đối chứng, fold, saliency, chống rò rỉ)
+└── results/
+    ├── tables/                       # Bảng kết quả, dự đoán out-of-fold, eegnet_controls/, supplementary_audit/
+    ├── figures/                      # Đầu ra hình trực tiếp từ mã nguồn
+    └── models/                       # 10 checkpoint EEGNet của lần chạy cuối
 ```
 
 (*) Không commit. Epoch và mô hình ICA tải từ GitHub Release [`data-v1`](https://github.com/amebett1/EEG/releases/tag/data-v1), hướng dẫn giải nén ở mục 5 của `notebooks/01_preprocessing.ipynb`.

@@ -1,11 +1,11 @@
 # Khung thuyết trình nháp (8 slide) & Ngân hàng Q&A — Single-trial P300 classification
 
-> **Lưu ý:** Bộ slide bảo vệ chính thức (15 slide LaTeX Beamer 16:9) và kịch bản phân bổ thời lượng mới nhất nằm tại [`slides/main.pdf`](../slides/main.pdf), [`slides/main.tex`](../slides/main.tex) và [`slides/README.md`](../slides/README.md). File này được giữ lại làm khung tham khảo ban đầu và ngân hàng câu hỏi Q&A mở rộng ở cuối trang.
+> **Lưu ý:** Bộ slide bảo vệ chính thức (17 slide LaTeX Beamer 16:9) và kịch bản phân bổ thời lượng mới nhất nằm tại [`docs/slides/main.pdf`](slides/main.pdf), [`docs/slides/main.tex`](slides/main.tex) và [`docs/slides/README.md`](slides/README.md). File này được giữ lại làm khung tham khảo ban đầu và ngân hàng câu hỏi Q&A mở rộng ở cuối trang.
 
 Môn AIT3012 Neuroscience (GS. Guy Nagels, VUB). Thời lượng tối đa **10 phút** (Slide 144) → khung dưới đây dự kiến **9 phút 45 giây**, chừa 15 giây dự phòng.
 
-- 8 slide, mỗi slide có: tiêu đề, hình minh họa (trong `report/figures/`), thông điệp chính (Key takeaways), kịch bản nói bằng tiếng Anh và người nói.
-- Toàn bộ số liệu lấy từ `report/REPORT_EN.md` (39 người, 21.878 trial, `GroupKFold` 5 fold theo người).
+- 8 slide, mỗi slide có: tiêu đề, hình minh họa (trong `docs/figures/`), thông điệp chính (Key takeaways), kịch bản nói bằng tiếng Anh và người nói.
+- Toàn bộ số liệu lấy từ `docs/REPORT_EN.md` (39 người, 21.878 trial, `GroupKFold` 5 fold theo người).
 - Cả bài xoay quanh **3 câu hỏi nghiên cứu** của thầy: RQ1 ở slide 6, RQ2 ở slide 7, RQ3 ở slide 8.
 
 | # | Slide | Người nói | Thời lượng |
@@ -36,7 +36,7 @@ Môn AIT3012 Neuroscience (GS. Guy Nagels, VUB). Thời lượng tối đa **10 
 ## Slide 2 — One standardised pipeline for 42 subjects
 
 - **Người nói**: V2 – Thái Nguyễn Hoàng Bách (1:15)
-- **Hình**: `report/figures/grand_average_39subs.png` + sơ đồ 7 bước (crop task → bad channels → Picard ICA + ICLabel → 0.5–40 Hz → epochs −200..1000 ms @ 250 Hz → labels).
+- **Hình**: `docs/figures/grand_average_39subs.png` + sơ đồ 7 bước (crop task → bad channels → Picard ICA + ICLabel → 0.5–40 Hz → epochs −200..1000 ms @ 250 Hz → labels).
 - **Key takeaways**:
   - Same pipeline for all 42 subjects (MNE-Python), 97.0% of epochs kept.
   - ICA removed on average 15 components (mostly muscle, ~3 ocular); 3 blink components removed manually.
@@ -48,7 +48,7 @@ Môn AIT3012 Neuroscience (GS. Guy Nagels, VUB). Thời lượng tối đa **10 
 ## Slide 3 — Group-level P300: grand-average ERPs at Fz and Pz
 
 - **Người nói**: V3 – Trương Huy Hoàng (1:15)
-- **Hình**: `report/figures/grand_average_fz_pz.png`
+- **Hình**: `docs/figures/grand_average_fz_pz.png`
 - **Key takeaways**:
   - Correct trials only, **equal subject weights**, 39 subjects; SEM across subjects.
   - Pz, 300–500 ms: target **6.97 ± 2.74 µV**, standard **1.92 ± 1.49 µV**.
@@ -60,7 +60,7 @@ Môn AIT3012 Neuroscience (GS. Guy Nagels, VUB). Thời lượng tối đa **10 
 ## Slide 4 — Group topography and individual variability
 
 - **Người nói**: V3 – Trương Huy Hoàng (0:45)
-- **Hình**: `report/figures/grand_average_p300_summary_topomap.png`; phụ: `grand_average_difference_waves.png`.
+- **Hình**: `docs/figures/grand_average_p300_summary_topomap.png`; phụ: `grand_average_difference_waves.png`.
 - **Key takeaways**:
   - Group maps are based on **39 people**, not a sub-01 example.
   - Search target Pz maxima in **200–800 ms**; test acceptance **300–500 ms** independently.
@@ -84,7 +84,7 @@ Môn AIT3012 Neuroscience (GS. Guy Nagels, VUB). Thời lượng tối đa **10 
 ## Slide 6 — RQ1: how well do standard machine-learning models do?
 
 - **Người nói**: V5 – Nguyễn Việt Đức (1:15)
-- **Hình**: `report/figures/baseline_model_comparison.png` (phụ: `baseline_pr_curves.png`)
+- **Hình**: `docs/figures/baseline_model_comparison.png` (phụ: `baseline_pr_curves.png`)
 - **Key takeaways**:
   - Leakage-free: scaler inside the pipeline, **GroupKFold by subject** → test subjects never seen in training.
   - Imbalance (13.5% targets): class weights; balanced accuracy, ROC-AUC, PR-AUC instead of raw accuracy.
@@ -96,7 +96,7 @@ Môn AIT3012 Neuroscience (GS. Guy Nagels, VUB). Thời lượng tối đa **10 
 ## Slide 7 — RQ2: does deep learning beat machine learning? Yes.
 
 - **Người nói**: V6 – Đồng Minh Đức (1:30)
-- **Hình**: `report/figures/ml_vs_dl_comparison.png`, phụ `lda_channel_controls_roc.png`
+- **Hình**: `docs/figures/ml_vs_dl_comparison.png`, phụ `lda_channel_controls_roc.png`
 - **Key takeaways**:
   - EEGNet-8,2: 128 × 301 preprocessed samples, 3,930 parameters; same 39 participants and five outer test groups.
   - Balanced accuracy **90.3 ± 2.1%**, ROC-AUC **0.970 ± 0.013**, AP **0.865 ± 0.045**.
@@ -110,7 +110,7 @@ Môn AIT3012 Neuroscience (GS. Guy Nagels, VUB). Thời lượng tối đa **10 
 ## Slide 8 — RQ3: what did EEGNet learn? + conclusion
 
 - **Người nói**: V6 – Đồng Minh Đức (1:30), kết bài V1 – Nguyễn Văn Vũ (0:15)
-- **Hình**: `report/figures/eegnet_controls_oof.png`, phụ `eegnet_controls_topomaps.png`
+- **Hình**: `docs/figures/eegnet_controls_oof.png`, phụ `eegnet_controls_topomaps.png`
 - **Key takeaways**:
   - All explanations use positive trials from each model's **outer test fold**. Fold maps are normalised before pooling.
   - Target saliency: peak **504 ms**, **40.7%** mass in 300–600 ms, spatial **r = 0.253**; Pz ranks **43/128**.

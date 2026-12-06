@@ -517,7 +517,7 @@ def compare_ml_vs_dl(eegnet_row: Dict[str, float]) -> pd.DataFrame:
     comp_plot = FIG_DIR / "ml_vs_dl_comparison.png"
     fig.savefig(comp_plot, dpi=200, bbox_inches="tight")
 
-    report_fig_dir = ROOT / "report" / "figures"
+    report_fig_dir = ROOT / "docs" / "figures"
     if report_fig_dir.exists():
         fig.savefig(report_fig_dir / "ml_vs_dl_comparison.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
@@ -605,7 +605,7 @@ def main() -> None:
         torch.save(ref_model.state_dict(), MODEL_DIR / f"eegnet_{tag}.pt")
         print(f"Saved model checkpoint: {MODEL_DIR / f'eegnet_{tag}.pt'}")
 
-        report_fig_dir = ROOT / "report" / "figures"
+        report_fig_dir = ROOT / "docs" / "figures"
         if report_fig_dir.exists():
             plot_roc_pr_curves(y, oof_probs, report_fig_dir / f"eegnet_roc_pr_{tag}.png")
             plot_saliency_analysis(sal, times, diff, report_fig_dir / f"eegnet_saliency_{tag}.png")

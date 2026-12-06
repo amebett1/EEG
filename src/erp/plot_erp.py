@@ -879,7 +879,7 @@ def run_group_erp_analysis(save_dir: Path = FIG_DIR) -> Dict[str, Any]:
     }
     for name, fig in figures.items():
         fig.savefig(save_dir / name, dpi=300, bbox_inches="tight")
-        report_dir = ROOT / "report" / "figures"
+        report_dir = ROOT / "docs" / "figures"
         if report_dir.exists() and report_dir.resolve() != save_dir.resolve():
             fig.savefig(report_dir / name, dpi=300, bbox_inches="tight")
         plt.close(fig)
