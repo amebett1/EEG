@@ -1,6 +1,6 @@
 # Khung thuyết trình nháp (8 slide) & Ngân hàng Q&A — Single-trial P300 classification
 
-> **Lưu ý:** Bộ slide bảo vệ chính thức (17 slide LaTeX Beamer 16:9) và kịch bản phân bổ thời lượng mới nhất nằm tại [`docs/slides/main.pdf`](slides/main.pdf), [`docs/slides/main.tex`](slides/main.tex) và [`docs/slides/README.md`](slides/README.md). File này được giữ lại làm khung tham khảo ban đầu và ngân hàng câu hỏi Q&A mở rộng ở cuối trang.
+> **Lưu ý:** Bộ slide bảo vệ chính thức (16 slide LaTeX Beamer 16:9 kết thúc tại trang Thank you) và kịch bản phân bổ thời lượng mới nhất cho 1 người thuyết trình nằm tại [`docs/slides/main.pdf`](slides/main.pdf), [`docs/slides/main.tex`](slides/main.tex) và [`docs/slides/README.md`](slides/README.md). File này được giữ lại làm khung tham khảo ban đầu và ngân hàng câu hỏi Q&A mở rộng ở cuối trang.
 
 Môn AIT3012 Neuroscience (GS. Guy Nagels, VUB). Thời lượng tối đa **10 phút** (Slide 144) → khung dưới đây dự kiến **9 phút 45 giây**, chừa 15 giây dự phòng.
 
@@ -77,9 +77,9 @@ Môn AIT3012 Neuroscience (GS. Guy Nagels, VUB). Thời lượng tối đa **10 
 - **Key takeaways**:
   - 12 channels × 5 windows: window amplitudes, P300/N1/P2/N2 peaks (Laton et al., 2014), Hjorth, band power, spectral entropy, db4 wavelet → **402 features per trial**.
   - P3 window widened to **300–600 ms**: in **17/39 subjects (43.6%)** the Pz peak came after 500 ms.
-  - Best single feature: **mean Pz amplitude 400–600 ms (AUC 0.84)** — exactly the P3b.
+  - Best single feature: **mean Pz amplitude 400–600 ms (exploratory AUC 0.84)** — compatible with late parietal P3b positivity.
 - **Script**:
-  > "Following Laton and colleagues, we described each single trial with 402 features from twelve channels: amplitudes in five time windows, peak amplitudes and latencies, Hjorth parameters, spectral power and wavelet energy. One practical lesson: a 300-to-500 millisecond window cut off the peak in half of the subjects, so we widened it to 600. The most discriminative single feature is simply the mean amplitude at Pz between 400 and 600 milliseconds — the P3b itself — with an AUC of 0.84 on its own."
+  > "Following Laton and colleagues, we described each single trial with 402 features from twelve channels: amplitudes in five time windows, peak amplitudes and latencies, Hjorth parameters, spectral power and wavelet energy. One practical lesson: a 300-to-500 millisecond window cut off the peak in half of the subjects, so we widened it to 600. The most discriminative single descriptor is simply the mean amplitude at Pz between 400 and 600 milliseconds — compatible with the late parietal P3b positivity — with an exploratory AUC of 0.84 on its own."
 
 ## Slide 6 — RQ1: how well do standard machine-learning models do?
 

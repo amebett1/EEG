@@ -1,6 +1,6 @@
-# Báo cáo Bổ sung: Phân tích Định lượng Chứng minh Chống Rò rỉ Dữ liệu (Data Leakage) và Kiểm soát Quá khớp (Overfitting)
+# Báo cáo Bổ sung: Chẩn đoán Thực nghiệm về Chống Rò rỉ Dữ liệu (Data Leakage) và Kiểm soát Quá khớp (Overfitting)
 
-> **Phạm vi tài liệu:** Đây là **tài liệu kỹ thuật chi tiết bằng tiếng Việt** đi kèm Mục 4.10 của báo cáo chính thức ([`docs/EEG_Final_Report_EN.pdf`](EEG_Final_Report_EN.pdf)) và Slide 13–15 của bộ slide bảo vệ ([`docs/slides/main.pdf`](slides/main.pdf)) cho môn **AIT3012 Neuroscience** (GS. Guy Nagels, VUB).  
+> **Phạm vi tài liệu:** Đây là **tài liệu kỹ thuật chi tiết bằng tiếng Việt** đi kèm Mục 4.10 của báo cáo chính thức ([`docs/EEG_Final_Report_EN.pdf`](EEG_Final_Report_EN.pdf)) và bộ slide bảo vệ ([`docs/slides/main.pdf`](slides/main.pdf)) cho môn **AIT3012 Neuroscience** (GS. Guy Nagels, VUB).  
 > **Mã nguồn tái lập:** [`src/ml/leakage_overfitting_audit.py`](../src/ml/leakage_overfitting_audit.py) · **Unit test chống rò rỉ:** [`tests/test_leakage.py`](../tests/test_leakage.py) · **Dữ liệu kiểm chứng:** [`results/tables/supplementary_audit/`](../results/tables/supplementary_audit/).
 
 **Bối cảnh thực nghiệm:** Phân loại sóng P300 đơn trial (Standard vs. Target) trên bộ dữ liệu thị giác Oddball Nencki–Symfonia (GigaDB 100990), gồm **39 đối tượng hợp lệ**, **21.878 trial** trả lời đúng (**18.927 standard — 86,51%**; **2.951 target — 13,49%**), tín hiệu 128 kênh lấy mẫu ở 250 Hz (−200 đến +1000 ms).
@@ -79,16 +79,16 @@ Toàn bộ các mô hình ML truyền thống (Dummy, Shrinkage LDA, Logistic Re
 
 Để kiểm chứng mạnh hơn cả các thống kê mô tả ở Mức 1, chúng tôi thực hiện hai thí nghiệm chủ động trên toàn bộ ma trận **21.878 trial × 402 đặc trưng** ([`src/ml/leakage_overfitting_audit.py`](../src/ml/leakage_overfitting_audit.py)):
 
-#### A. Kiểm định Hoán vị Nhãn (Label-Shuffling Permutation Test, N = 30)
+#### A. Kiểm tra Xáo trộn Nhãn Huấn luyện (Training-Label Randomisation Check, N = 30)
 
-Trong mỗi lần hoán vị, nhãn `y_train` của từng fold huấn luyện bị đảo ngẫu nhiên trong khi nhãn kiểm thử `y_test` giữ nguyên, sau đó toàn bộ `Pipeline(StandardScaler → Classifier)` được huấn luyện lại từ đầu trên cả 5 fold `GroupKFold`. Nếu tồn tại bất kỳ rò rỉ ngầm nào trong mã nguồn, đặc trưng hay bước chuẩn hóa, điểm trên dữ liệu nhãn nhiễu vẫn sẽ cao hơn ngưỡng ngẫu nhiên.
+Trong mỗi lượt thử trên ma trận 402 đặc trưng đã trích xuất, nhãn `y_train` của từng fold huấn luyện bị đảo ngẫu nhiên trong khi nhãn kiểm thử `y_test` giữ nguyên, sau đó toàn bộ `Pipeline(StandardScaler → Classifier)` được huấn luyện lại từ đầu trên cả 5 fold `GroupKFold`. Đây là bài kiểm tra hợp lý (pipeline sanity check) để xác nhận bộ chuẩn hóa và phân loại rơi về mức ngẫu nhiên khi phá vỡ liên kết nhãn huấn luyện *(lưu ý phạm vi: phép kiểm tra này chạy trên bảng đặc trưng cố định và không kiểm định trực tiếp EEGNet hay lịch sử chọn cửa sổ đặc trưng trước đó)*.
 
-| Mô hình (402 đặc trưng, 5-fold GroupKFold) | Số lần hoán vị (N) | Null ROC-AUC (Mean ± SD) | Dải Null ROC-AUC [Min, Max] | Observed ROC-AUC | p-value thực nghiệm | Null AP (Mean ± SD) | Observed AP | Null Bal. Acc. (Mean ± SD) |
+| Mô hình (402 đặc trưng, 5-fold GroupKFold) | Số lần xáo trộn (N) | Null ROC-AUC (Mean ± SD) | Dải Null ROC-AUC [Min, Max] | Observed ROC-AUC | Tỷ lệ vượt mức quan sát | Null AP (Mean ± SD) | Observed AP | Null Bal. Acc. (Mean ± SD) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Shrinkage LDA** | 30 | **0,4942 ± 0,0212** | [0,4586, 0,5431] | **0,9469** | **0,0323** *(0/30 vượt)* | **0,1386 ± 0,0077** | **0,7908** | 0,5001 ± 0,0005 |
-| **Logistic Regression** | 30 | **0,5041 ± 0,0172** | [0,4602, 0,5353] | **0,9462** | **0,0323** *(0/30 vượt)* | **0,1431 ± 0,0070** | **0,7907** | 0,5040 ± 0,0114 |
+| **Shrinkage LDA** | 30 | **0,4942 ± 0,0212** | [0,4586, 0,5431] | **0,9469** | **0/30** *(empirical 1/31 = 0,0323)* | **0,1386 ± 0,0077** | **0,7908** | 0,5001 ± 0,0005 |
+| **Logistic Regression** | 30 | **0,5041 ± 0,0172** | [0,4602, 0,5353] | **0,9462** | **0/30** *(empirical 1/31 = 0,0323)* | **0,1431 ± 0,0070** | **0,7907** | 0,5040 ± 0,0114 |
 
-* **Kết luận:** Khi phá vỡ mối liên hệ giữa tín hiệu EEG và nhãn đích, toàn bộ pipeline rơi thẳng về mức ngẫu nhiên lý thuyết (**ROC-AUC ≈ 0,500**, **Balanced Accuracy ≈ 0,500**, **AP ≈ 0,139–0,143** sát tỷ lệ lớp **0,135**), với **0/30** lần hoán vị tiến gần mức quan sát (`p = 1/31 = 0,0323 < 0,05`). Điều này loại trừ triệt để khả năng rò rỉ ẩn trong ma trận đặc trưng hay pipeline huấn luyện.
+* **Kết luận:** Khi phá vỡ mối liên hệ với nhãn huấn luyện trong từng fold, hiệu năng của pipeline rơi về đúng mức ngẫu nhiên lý thuyết (**ROC-AUC ≈ 0,500**, **Balanced Accuracy ≈ 0,500**, **AP ≈ 0,139–0,143** sát tỷ lệ lớp **0,135**), với **0/30** lượt thử tiến gần mức quan sát. Kết quả này củng cố tính đúng đắn của bước khớp chuẩn hóa và phân loại bên trong từng fold.
 
 #### B. Thí nghiệm Mô phỏng Rò rỉ (Leakage Ablation: GroupKFold vs. Global Scaler vs. StratifiedKFold)
 
@@ -116,7 +116,7 @@ Chúng tôi so sánh trực tiếp 3 kịch bản đánh giá trên cùng dữ l
 
 ---
 
-## Phần II. Bằng chứng Định lượng Chứng minh Mô hình Không bị Quá khớp (Overfitting)
+## Phần II. Bằng chứng Thực nghiệm về Kiểm soát Quá khớp (Overfitting Mitigation) và Khái quát hóa
 
 ### 2.1. Vai trò của Kiểm thử Độc lập và Cân bằng Tham số – Dữ liệu
 
@@ -129,7 +129,7 @@ Việc không sử dụng dữ liệu test để chọn siêu tham số hay tinh
 
 ### 2.2. Bằng chứng từ Đường cong Mất mát Huấn luyện vs. Validation qua 5 Fold
 
-Bảng dưới đây ghi nhận toàn bộ diễn biến thực nghiệm của hàm mất mát trên tập huấn luyện (`train_loss`), tập thẩm định (`val_loss`), và chỉ số `ROC-AUC` qua cả 5 fold của tác vụ chính **Target vs. Standard** (giới hạn tối đa 50 epoch, ngưỡng dừng sớm patience = 15, tiêu chí cập nhật checkpoint `val_loss < best_loss − 1e−4`):
+Bảng dưới đây ghi nhận diễn biến thực nghiệm của hàm mất mát trên tập huấn luyện (`train_loss`, ghi nhận theo trung bình batch ở chế độ `train()` có Dropout đang hoạt động), tập thẩm định (`val_loss`, đánh giá ở chế độ `eval()`), và chỉ số `ROC-AUC` qua cả 5 fold của tác vụ chính **Target vs. Standard** (giới hạn tối đa 50 epoch, ngưỡng dừng sớm patience = 15, tiêu chí cập nhật checkpoint `val_loss < best_loss − 1e−4`):
 
 | Fold | Epoch 1 (`train` / `val` loss) | Epoch lưu tốt nhất / Tổng chạy | `train_loss` tại epoch lưu → cuối | `val_loss` tại epoch lưu → đỉnh tăng lại (cuối) | Chênh `val − train` lúc lưu → cuối | `val_AUC` tại epoch lưu | `Outer-Test ROC-AUC` | Chênh `Test − Val AUC` |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -178,8 +178,8 @@ Bảng dưới đây ghi nhận toàn bộ diễn biến thực nghiệm của h
 
 ## Phần III. Kết luận Tổng hợp & Hướng dẫn Tái lập
 
-1. **Về Data Leakage:** Tách biệt tuyệt đối **0 người trùng lặp** qua 5 fold, tham số chuẩn hóa độc lập theo fold (**7,022–7,167 µV**), kiểm chứng Dummy khớp nền lý thuyết (**0,497 AUC / 0,134 AP**), giữ nguyên toàn bộ **17/39 ca đỉnh muộn** và **402/402 đặc trưng**, cùng bằng chứng phản chứng Mức 2 (**30 lần hoán vị nhãn rơi về 0,494–0,504 AUC**, `p = 0,0323`; **ablation `StratifiedKFold` định lượng rõ mức tăng ảo lên tới +0,062 AP và co hẹp SD 5–6 lần**) chứng minh **tập đánh giá ngoài hoàn toàn sạch rò rỉ dữ liệu**.
-2. **Về Overfitting:** Cân bằng **3,75–3,86 trial/tham số**, khôi phục checkpoint ngay trước điểm `val_loss` bật tăng trở lại ở **5/5 fold** (chênh lệch mất mát lúc lưu chỉ **+0,0134** trước khi tăng **2,44 lần** lên **+0,0328**; dừng sớm tự động ở 1/5 fold Target và 3/5 fold Distractor), Shrinkage LDA tăng đều khi mở rộng **144 → 1.536 đặc trưng**, ổn định trên **35/39 người mới (> 0,95 AUC)** và đạt **0,926 AUC** ở đối chứng 0% bấm nút chứng minh mô hình **không bị quá khớp**.
+1. **Về Kiểm soát Rò rỉ Dữ liệu (Data Leakage):** Tách biệt **0 người trùng lặp** qua 5 fold outer test, tham số chuẩn hóa khớp riêng trong từng fold (**7,022–7,167 µV**), kiểm chứng Dummy khớp nền lý thuyết (**0,497 AUC / 0,134 AP**), giữ nguyên toàn bộ **17/39 ca đỉnh muộn** và **402/402 đặc trưng**, cùng hai thực nghiệm chẩn đoán (**30 lượt xáo trộn `y_train` rơi về 0,494–0,504 AUC**; **ablation `StratifiedKFold` định lượng rõ mức tăng ảo lên tới +0,062 AP và thu hẹp độ lệch chuẩn SD giữa các fold đi 5–6 lần**) xác nhận tập kiểm thử ngoài được cô lập khỏi quá trình huấn luyện mô hình có giám sát.
+2. **Về Kiểm soát Quá khớp & Tổng quát hóa (Overfitting & Generalisation):** Khôi phục checkpoint tại mức `val_loss` cực tiểu trước giai đoạn `val_loss` bật tăng trở lại ở **5/5 fold** (chênh lệch mất mát ghi nhận lúc lưu **+0,0134** so với **+0,0328** ở cuối quá trình chạy; dừng sớm tự động ở 1/5 fold Target và 3/5 fold Distractor), Shrinkage LDA tăng đều khi mở rộng **144 → 1.536 đặc trưng**, duy trì hiệu năng ổn định trên **35/39 người mới (> 0,95 AUC; trung bình 0,970 ± 0,013 qua 5 fold)** và đạt **0,926 AUC** ở đối chứng 0% bấm nút cho thấy cơ chế dừng sớm hạn chế sự suy giảm ở các epoch cuối và hỗ trợ khả năng tổng quát hóa xuyên cá nhân trong phạm vi bộ dữ liệu.
 
 ### Lệnh tái lập độc lập (chỉ cần CPU, không ghi đè báo cáo chính)
 

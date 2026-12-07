@@ -29,9 +29,9 @@ Theo sheet "Vai trò" trong `tai_lieu/Ke_hoach_EEG.xlsx`.
 
 | Vai trò | Thành viên | Trách nhiệm chính | File mã nguồn / Tài liệu phụ trách | Trạng thái |
 |:---:|:---|:---|:---|:---:|
-| **V1** | **Nguyễn Văn Vũ** | **Quản lý dự án, dữ liệu & tài liệu (Project Manager, Data & Documentation)**<br>- Đọc paper dataset (Dzianok et al., 2022), tải dữ liệu GigaDB 100990<br>- Chốt cấu trúc repo và định dạng epoch dùng chung (`config.py`)<br>- Điều phối, theo dõi deadline, chuẩn bị buổi trung gian với GS. Nagels<br>- Ghép báo cáo, kiểm tra tài liệu tham khảo, chốt bảng % đóng góp<br>- Phụ trách vai trò Documentation của Slide 143 (báo cáo, khung slide)<br>- Đối chứng và kiểm chứng cuối: EEGNet target/distractor, saliency trên người test, LDA 128 kênh, audit epoch, unit test, script kiểm chứng số liệu, báo cáo LaTeX (mục 8)<br>- **Đầu ra bàn giao**: kế hoạch 3 tuần, tóm tắt dataset, bảng % đóng góp, báo cáo ghép hoàn chỉnh | `tai_lieu/Ke_hoach_EEG.xlsx`<br>`docs/dataset_cheatsheet.md`<br>`docs/contributions.md`<br>`config.py`, `src/utils/io.py`<br>`src/preprocessing/audit_epochs.py`<br>`src/ml/report_controls.py`, `src/dl/report_controls.py`, `src/dl/finalize_results.py`<br>`src/verify_report.py`, `tests/`<br>`docs/EEG_Final_Report_EN.tex`, `report/REPORT_EN.md`<br>`docs/presentation_slides.md` | **Hoàn thành (Tuần 1, 2, 3)** |
-| **V2** | **Thái Nguyễn Hoàng Bách** | **Tiền xử lý dữ liệu (Preprocessing)**<br>- Lọc dải tần 0,5–40 Hz<br>- Phát hiện và nội suy kênh hỏng (IQR, tương quan lân cận, kênh đối xứng gương)<br>- Picard ICA kết hợp ICLabel loại bỏ artifact (mắt, cơ, tim)<br>- Cắt epoch (−200..+1000 ms), decimation 4 (1000 Hz → 250 Hz), gán nhãn standard/target/distractor<br>- Xuất file QC từng người và `qc_summary.csv`<br>- **Đầu ra bàn giao**: script tiền xử lý và 42 file epoch sạch cho cả nhóm | `notebooks/01_preprocessing.ipynb`<br>`src/preprocessing/`<br>`derivatives/v1/qc/`<br>`report/figures/v2_preprocessing_pipeline.png` | **Hoàn thành (Tuần 1, 2, 3)** |
-| **V3** | **Trương Huy Hoàng** | **Trực quan hóa & Phân tích ERP (Visualization / ERP)**<br>- Grand average ERP (Fz, Pz), scalp map, kiểm tra P300 ở khoảng 300–500 ms<br>- Code vẽ dạng sóng ERP đường giữa (Fz, Cz, Pz) kèm sai số chuẩn SEM<br>- Code vẽ sóng hiệu số (Target − Standard, Distractor − Standard)<br>- Code vẽ bản đồ địa hình da đầu 128 kênh (Scalp Topomap)<br>- Kiểm tra định lượng P300 bằng các tiêu chí do dự án định nghĩa (dựa trên Polich, 2007) trong cửa sổ 300–500 ms<br>- **Đầu ra bàn giao**: hình ERP và topomap chất lượng cao cho báo cáo, slide | `src/erp/plot_erp.py`<br>`notebooks/02_erp_visualization.ipynb`<br>`results/figures/`, `report/figures/`<br>`results/tables/v3_p300_group_results.csv` | **Hoàn thành (Tuần 1, 2, 3)** |
+| **V1** | **Nguyễn Văn Vũ** | **Quản lý dự án, dữ liệu & tài liệu (Project Manager, Data & Documentation)**<br>- Đọc paper dataset (Dzianok et al., 2022), tải dữ liệu GigaDB 100990<br>- Chốt cấu trúc repo và định dạng epoch dùng chung (`config.py`)<br>- Điều phối, theo dõi deadline, chuẩn bị buổi trung gian với GS. Nagels<br>- Ghép báo cáo, kiểm tra tài liệu tham khảo, chốt bảng % đóng góp<br>- Phụ trách vai trò Documentation của Slide 143 (báo cáo, khung slide)<br>- Đối chứng và kiểm chứng cuối: EEGNet target/distractor, saliency trên người test, LDA 128 kênh, audit epoch, unit test, script kiểm chứng số liệu, báo cáo LaTeX (mục 8)<br>- **Đầu ra bàn giao**: kế hoạch 3 tuần, tóm tắt dataset, bảng % đóng góp, báo cáo ghép hoàn chỉnh | `tai_lieu/Ke_hoach_EEG.xlsx`<br>`docs/dataset_cheatsheet.md`<br>`docs/contributions.md`<br>`config.py`, `src/utils/io.py`<br>`src/preprocessing/audit_epochs.py`<br>`src/ml/report_controls.py`, `src/dl/report_controls.py`, `src/dl/finalize_results.py`<br>`src/verify_report.py`, `tests/`<br>`docs/EEG_Final_Report_EN.tex`, `docs/REPORT_EN.md`<br>`docs/slides/main.tex`, `docs/presentation_slides.md` | **Hoàn thành (Tuần 1, 2, 3)** |
+| **V2** | **Thái Nguyễn Hoàng Bách** | **Tiền xử lý dữ liệu (Preprocessing)**<br>- Lọc dải tần 0,5–40 Hz<br>- Phát hiện và nội suy kênh hỏng (IQR, tương quan lân cận, kênh đối xứng gương)<br>- Picard ICA kết hợp ICLabel loại bỏ artifact (mắt, cơ, tim)<br>- Cắt epoch (−200..+1000 ms), decimation 4 (1000 Hz → 250 Hz), gán nhãn standard/target/distractor<br>- Xuất file QC từng người và `qc_summary.csv`<br>- **Đầu ra bàn giao**: script tiền xử lý và 42 file epoch sạch cho cả nhóm | `notebooks/01_preprocessing.ipynb`<br>`src/preprocessing/`<br>`derivatives/v1/qc/`<br>`docs/figures/v2_preprocessing_pipeline.png` | **Hoàn thành (Tuần 1, 2, 3)** |
+| **V3** | **Trương Huy Hoàng** | **Trực quan hóa & Phân tích ERP (Visualization / ERP)**<br>- Grand average ERP (Fz, Pz), scalp map, kiểm tra P300 ở khoảng 300–500 ms<br>- Code vẽ dạng sóng ERP đường giữa (Fz, Cz, Pz) kèm sai số chuẩn SEM<br>- Code vẽ sóng hiệu số (Target − Standard, Distractor − Standard)<br>- Code vẽ bản đồ địa hình da đầu 128 kênh (Scalp Topomap)<br>- Kiểm tra định lượng P300 bằng các tiêu chí do dự án định nghĩa (dựa trên Polich, 2007) trong cửa sổ 300–500 ms<br>- **Đầu ra bàn giao**: hình ERP và topomap chất lượng cao cho báo cáo, slide | `src/erp/plot_erp.py`<br>`notebooks/02_erp_visualization.ipynb`<br>`results/figures/`, `docs/figures/`<br>`results/tables/v3_p300_group_results.csv` | **Hoàn thành (Tuần 1, 2, 3)** |
 | **V4** | **Nguyễn Công Kiên** | **Trích xuất đặc trưng (Feature Extraction)**<br>- Biên độ đỉnh và độ trễ của P300 và N100/P200/N200 theo Laton et al. (2014)<br>- Biên độ trung bình các cửa sổ thời gian quan trọng<br>- Năng lượng dải sóng (Delta, Theta, Alpha, Beta) và tham số Hjorth<br>- Spectral entropy, wavelet db4<br>- **Đầu ra bàn giao**: ma trận đặc trưng 21.878 trial × 402 đặc trưng (39 người) cho V5 | `src/features/extract_features.py`<br>`src/features/rank_features.py`<br>`derivatives/v1/features/`<br>`results/tables/v4_feature_auc.csv` | **Hoàn thành (Tuần 1, 2, 3)** |
 | **V5** | **Nguyễn Việt Đức** | **Học máy truyền thống (Machine Learning Baseline)**<br>- Huấn luyện Dummy, LDA, Logistic Regression, RBF SVM, Random Forest<br>- Chia tập chống rò rỉ dữ liệu (GroupKFold theo người)<br>- Xử lý mất cân bằng lớp (class weights; balanced accuracy, ROC-AUC, average precision)<br>- Benchmark trên 39 đối tượng (21.878 trials, 402 đặc trưng)<br>- Code so sánh ML vs DL và hàm vẽ ROC/PR, saliency trong `train_eegnet.py` (phối hợp với V6)<br>- **Đầu ra bàn giao**: kết quả baseline, trả lời câu hỏi nghiên cứu 1 | `src/ml/train_baseline.py`<br>`notebooks/03_machine_learning.ipynb`<br>`src/dl/train_eegnet.py` (phần so sánh ML vs DL)<br>`results/tables/baseline_metrics.csv`<br>`results/figures/baseline_*.png` | **Hoàn thành (Tuần 1, 2, 3)** |
 | **V6** | **Đồng Minh Đức** | **Học sâu & Giải thích (Deep Learning & Interpretability)**<br>- Huấn luyện EEGNet-8,2 (PyTorch thuần) trên epoch thô (128 kênh × 301 mẫu)<br>- Đánh giá GroupKFold theo người trên cùng 39 đối tượng như V5<br>- Saliency map theo kênh và thời gian, đối chiếu với P300 (Polich, 2007)<br>- So sánh ML vs DL (phối hợp với V5)<br>- **Đầu ra bàn giao**: kết quả DL, trả lời câu hỏi nghiên cứu 2 và 3 | `src/dl/train_eegnet.py`<br>`notebooks/04_deep_learning.ipynb`<br>`results/tables/eegnet_metrics_real.csv`<br>`results/tables/ml_vs_dl_comparison.csv`<br>`results/figures/eegnet_*.png`, `ml_vs_dl_comparison.png`<br>(số liệu cuối: xem mục 8) | **Hoàn thành (Tuần 1, 2, 3)** |
@@ -61,7 +61,7 @@ Theo sheet "Vai trò" trong `tai_lieu/Ke_hoach_EEG.xlsx`.
 - **Nhiệm vụ theo kế hoạch**: *Ghép báo cáo bản nháp, kiểm tra tài liệu tham khảo, chốt % đóng góp.*
 - **Chi tiết thực hiện**:
   1. Chốt bảng tỷ lệ đóng góp (đầu file này) và chuẩn hóa lại bảng vai trò V1–V6.
-  2. Ghép bản thảo tiếng Việt (đã xóa) và bản tiếng Anh chính thức `report/REPORT_EN.md`.
+  2. Ghép bản thảo tiếng Việt (đã xóa) và bản tiếng Anh chính thức `docs/REPORT_EN.md` (chuyển từ `report/REPORT_EN.md`).
   3. Kiểm tra tài liệu tham khảo của các mục.
   4. Lập khung thuyết trình 10 phút `docs/presentation_slides.md` và phân công người nói.
   5. Bổ sung đối chứng và kiểm chứng số liệu cuối, viết báo cáo LaTeX `docs/EEG_Final_Report_EN.tex` (chi tiết ở mục 8).
@@ -116,7 +116,7 @@ Theo sheet "Vai trò" trong `tai_lieu/Ke_hoach_EEG.xlsx`.
      - 42 mô hình ICA đều có 40 thành phần, số thành phần bị loại khớp QC.
      - Với sub-13, 14, 36: dựng lại dữ liệu đầu vào ICA từ dữ liệu thô và chạy lại ICLabel, ra đúng xác suất chớp mắt 0,78 / 0,70 / 0,59 như đã báo cáo. Trọng số lớn nhất ở vùng trán cực.
      - Đưa 42 mô hình ICA lên Release `data-v1` (`ica_v1_42subjects.zip`) để nhóm và người chấm kiểm tra lại. Cập nhật mục 7.6 và 7.7 trong bản thảo báo cáo tiếng Việt (đã xóa).
-  3. **Vẽ sơ đồ pipeline 7 bước cho slide 2**: `report/figures/v2_preprocessing_pipeline.png`, đồng thời chèn vào mục 7.2 của báo cáo.
+  3. **Vẽ sơ đồ pipeline 7 bước cho slide**: `docs/figures/v2_preprocessing_pipeline.png` (chuyển từ `report/figures/`), đồng thời chèn vào báo cáo.
 
 ---
 
@@ -139,7 +139,7 @@ Theo sheet "Vai trò" trong `tai_lieu/Ke_hoach_EEG.xlsx`.
      - `plot_p300_summary_topomap`: Scalp map trung bình toàn cửa sổ P300 [300, 500] ms chỉ ra tiêu điểm dương tính vùng đỉnh.
      - `verify_p300`: ba tiêu chí lõi P3b và xu hướng P3a mô tả, do dự án định nghĩa; tìm đỉnh 200–800 ms độc lập với cửa sổ chấp nhận 300–500 ms.
   3. **Tạo Notebook tương tác `notebooks/02_erp_visualization.ipynb`**:
-     - Cho phép chạy trực quan từng phần, lưu toàn bộ hình ảnh độ phân giải cao vào `results/figures/` và `report/figures/`.
+     - Cho phép chạy trực quan từng phần, lưu toàn bộ hình ảnh độ phân giải cao vào `results/figures/` và `docs/figures/`.
   4. **Thử nghiệm & Bàn giao**:
      - Hoàn thiện thử nghiệm và kiểm chứng định lượng trên đối tượng đầu tiên (`sub-01`).
      - Chuẩn bị đầy đủ bộ hình ERP và topomap sẵn sàng chèn vào báo cáo và slide thuyết trình.
@@ -171,7 +171,7 @@ Theo sheet "Vai trò" trong `tai_lieu/Ke_hoach_EEG.xlsx`.
      - Slide 3: So sánh sóng hiệu số Target − Standard và Distractor − Standard (đối chiếu P3b/P3a theo Polich, 2007).
      - Slide 4: Thống kê quần thể 42 đối tượng, so sánh nhóm hiểu sai task và tương quan RT vs P3b.
   2. Biên soạn đầy đủ Figure Captions chuẩn bài báo khoa học và các thông điệp thuyết trình trọng tâm (Key Takeaways) cho từng slide tại mục 9 của bản thảo báo cáo tiếng Việt (đã xóa).
-  3. Lưu trữ và đồng bộ toàn bộ file ảnh sẵn dùng tại `report/figures/` và `results/figures/`.
+  3. Lưu trữ và đồng bộ toàn bộ file ảnh sẵn dùng tại `docs/figures/` và `results/figures/`.
 
 ---
 
@@ -221,7 +221,7 @@ Theo sheet "Vai trò" trong `tai_lieu/Ke_hoach_EEG.xlsx`.
      - Dummy: balanced accuracy 0,497, AP 0,134 (mức ngẫu nhiên).
   6. **Xuất bản kết quả thực nghiệm và biểu đồ khoa học**:
      - Bảng số liệu chi tiết: `results/tables/baseline_metrics.csv`; xác suất out-of-fold `results/tables/baseline_oof.npz`.
-     - Bộ 3 biểu đồ tiếng Anh Sentence case (300 DPI): `baseline_model_comparison.png`, `baseline_roc_curves.png`, `baseline_pr_curves.png` tại `results/figures/` và `report/figures/`.
+     - Bộ 3 biểu đồ tiếng Anh Sentence case (300 DPI): `baseline_model_comparison.png`, `baseline_roc_curves.png`, `baseline_pr_curves.png` tại `results/figures/` và `docs/figures/`.
   7. **Viết phần 6 "Mô hình Học máy Truyền thống Baseline"** trong bản thảo báo cáo tiếng Việt (đã xóa), trả lời câu hỏi nghiên cứu 1.
   8. **Code so sánh ML vs DL (phối hợp với V6)**: thêm vào `src/dl/train_eegnet.py` các hàm `compare_ml_vs_dl`, `plot_roc_pr_curves`, `plot_saliency_analysis` và phần lưu bảng, hình để đặt EEGNet cạnh các baseline (commit `2048c28`).
   9. **Rà soát và hoàn thiện tài liệu cuối**: cập nhật README, bảng phân công, nhãn hình và nội dung báo cáo tiếng Anh theo kết quả rà soát chéo (commit `0c2eaf1`, `dbdb698`).
@@ -276,7 +276,7 @@ Phần này được bổ sung sau khi V5 và V6 bàn giao (commit `54c9e4a`, `1
 - **Gộp kết quả chính thức** (`src/dl/finalize_results.py`): thay `eegnet_metrics_real.csv`, `eegnet_folds_real.csv`, `eegnet_oof_real.npz`, `eegnet_saliency_real.npz`, `ml_vs_dl_comparison.csv` và hình bằng lần chạy cuối.
 - **Audit bàn giao epoch/đặc trưng** (`src/preprocessing/audit_epochs.py`): đọc 42 file (27.034 epoch), đối chiếu metadata, kênh, lọc, baseline, average reference, ngưỡng loại epoch, QC, trial/nhãn/RT và `Pz_p3b_mean` với CSV của 39 người. Tất cả đạt → `results/tables/v2_epoch_audit.json`. Script không chạy lại ICA; quyết định ICA được V2 kiểm tra riêng (mục 3, Tuần 3).
 - **Rà soát V3**: sửa kiểm tra latency vòng tròn; thống nhất bảng/ERP trên trial đúng và 300–500 ms; giữ QC 300–600 ms trên toàn bộ trial riêng biệt; không chọn lại người cho ML/DL theo kiểm tra ERP.
-- **Kiểm chứng tự động**: `python -m src.verify_report` tính lại toàn bộ số liệu báo cáo từ bảng và dự đoán đã lưu → `results/tables/report_verification.json`; 11 unit test trong `tests/` đạt (`python -m unittest discover -s tests`).
+- **Kiểm chứng tự động**: `python -m src.verify_report` và `python -m src.ml.leakage_overfitting_audit` tính lại toàn bộ số liệu báo cáo từ bảng và dự đoán đã lưu → `results/tables/report_verification.json`, `results/tables/supplementary_audit/`; 15 unit test trong `tests/` đạt (11 test ban đầu + 4 test chống rò rỉ trong `tests/test_leakage.py`, chạy bằng `python -m unittest discover -s tests`).
 
 ---
 

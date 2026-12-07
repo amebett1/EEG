@@ -181,15 +181,16 @@
     \begin{column}{0.54\textwidth}
       \textbf{Three research questions set by Prof. Guy Nagels}
       \begin{enumerate}
-        \setlength{\itemsep}{2mm}
+        \setlength{\itemsep}{1.5mm}
         \scriptsize
-        \item \textbf{Research question 1}: What is the best single-trial classification result for frequent versus target stimuli?
-        \item \textbf{Research question 2}: Is deep learning better for single-trial classification compared to standard machine learning techniques?
-        \item \textbf{Research question 3}: Are the features that the deep learning model discovers explainable? If deep learning is not better, what is the reason?
+        \item \textbf{RQ1}: What is the best single-trial classification result for frequent versus target stimuli?
+        \item \textbf{RQ2}: Is deep learning better for single-trial classification compared to standard machine learning techniques?
+        \item \textbf{RQ3}: Are the features discovered by deep learning explainable (and if not better, why)?
       \end{enumerate}
     \end{column}
   \end{columns}
-  \vspace{2mm}
+  \vspace{1.5mm}
+  \takeaway{\textbf{Headline preview:} EEGNet leads tested pipelines (\textbf{0.970} ROC-AUC, \textbf{90.3\%} Bal.\ Acc.) $\cdot$ exceeds matched 128-ch LDA (\textbf{0.949}) $\cdot$ outer-test saliency and no-button decoding (\textbf{0.926} AUC) show partial physiological interpretability.}
   \source{Dzianok et al., GigaScience (2022)}
 \end{frame}
 
@@ -202,11 +203,11 @@
   \begin{center}
     \begin{tikzpicture}[
       box/.style={draw=Navy!45, fill=PaleBlue!70, rounded corners=1.4mm,
-                  minimum width=33.5mm, minimum height=13.5mm, align=center,
-                  font=\fontsize{5.8}{7.1}\selectfont, text=black, inner sep=1.2mm},
+                  minimum width=33.5mm, minimum height=14mm, align=center,
+                  font=\fontsize{6.1}{7.4}\selectfont, text=black, inner sep=1.2mm},
       outbox/.style={draw=orange!80!red, line width=0.8pt, fill=orange!10, rounded corners=1.4mm,
-                     minimum width=33.5mm, minimum height=13.5mm, align=center,
-                     font=\fontsize{5.8}{7.1}\selectfont, text=black, inner sep=1.2mm},
+                     minimum width=33.5mm, minimum height=14mm, align=center,
+                     font=\fontsize{6.1}{7.4}\selectfont, text=black, inner sep=1.2mm},
       arr/.style={-{Stealth[length=1.8mm]}, draw=Navy!60, line width=0.6pt}
     ]
       % Row 1
@@ -219,14 +220,14 @@
       \node[box] (s4) at (111mm,0) {\textbf{\color{DeepNavy}4. ICA + ICLabel}\\[0.5mm]
         Picard, 40~ICs (1--100~Hz)\\eye / heart / muscle $p \ge 0.8$\\15.0 removed (+3 manual)};
       % Row 2
-      \node[box] (s5) at (0,-17.5mm) {\textbf{\color{DeepNavy}5. Band-pass}\\[0.5mm]
-        0.5--40~Hz\\zero-phase FIR\\(as in dataset paper)};
-      \node[box] (s6) at (37mm,-17.5mm) {\textbf{\color{DeepNavy}6. Epochs}\\[0.5mm]
+      \node[box] (s5) at (0,-18mm) {\textbf{\color{DeepNavy}5. Band-pass}\\[0.5mm]
+        0.5--40~Hz\\zero-phase FIR\\(before decimation)};
+      \node[box] (s6) at (37mm,-18mm) {\textbf{\color{DeepNavy}6. Epochs}\\[0.5mm]
         $-200$ to $+1000$~ms, baseline\\1000 $\to$ 250~Hz (301 samples)\\reject $>150\,\mu\text{V}$: 97.0\% kept};
-      \node[box] (s7) at (74mm,-17.5mm) {\textbf{\color{DeepNavy}7. Labels \& behaviour}\\[0.5mm]
+      \node[box] (s7) at (74mm,-18mm) {\textbf{\color{DeepNavy}7. Labels \& behaviour}\\[0.5mm]
         standard / target / distractor\\RT, correct response\\RT 542.1~ms = dataset paper};
-      \node[outbox] (s8) at (111mm,-17.5mm) {\textbf{\color{orange!80!red}Output}\\[0.5mm]
-        42 subjects $\cdot$ 27,034 epochs\\3 excluded (misunderstood)\\39 subjects $\cdot$ 21,878 trials (13.5\%)};
+      \node[outbox] (s8) at (111mm,-18mm) {\textbf{\color{orange!80!red}Analysis cohort}\\[0.5mm]
+        42 $\to$ 39 compliant subjects\\21,878 correct binary trials\\13.49\% targets (2,951)};
       % Arrows
       \draw[arr] (s1) -- (s2);
       \draw[arr] (s2) -- (s3);
@@ -237,27 +238,24 @@
       \draw[arr] (s7) -- (s8);
     \end{tikzpicture}
   \end{center}
-  \vspace{-1.5mm}
+  \vspace{-1mm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.48\textwidth}
-      \textbf{Preprocessing steps (in order)}
+      \textbf{Predeclared cohort \& offline scope}
       \begin{itemize}
-        \setlength{\itemsep}{0.45mm}
+        \setlength{\itemsep}{0.6mm}
         \scriptsize
-        \item Crop to task, add FCz (128~ch), interpolate bad channels, average reference.
-        \item Picard ICA (40~ICs) + ICLabel ($p \ge 0.8$, +3 manual blink ICs).
-        \item Zero-phase FIR bandpass (0.5--40~Hz) and apply ICA.
-        \item Epochs [$-200, +1000$]~ms (250~Hz), baseline [$-200, 0$]~ms, reject $>150\,\mu\text{V}$ ptp.
+        \item Excluded sub-02, sub-14, sub-17 for task misunderstanding (76.5--98.8\% distractor FA; mean 91.0\%), matching Dzianok et al.\ (2022).
+        \item Per-recording offline cleaning (label-independent); classification evaluates correct trials (18,927 standard, 2,951 target).
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \textbf{Cohort quality control}
+      \textbf{Automated quality-control audit}
       \begin{itemize}
-        \setlength{\itemsep}{0.45mm}
+        \setlength{\itemsep}{0.6mm}
         \scriptsize
-        \item Artifact rejection retained 27,034/27,865 epochs (97.0\%) across all 42 participants.
-        \item Excluded sub-02, sub-14, sub-17 for task misunderstanding (76.5--98.8\% distractor FA; mean 90.9\%).
-        \item Classification set: 21,878 correct binary trials (39 participants): 18,927 standards, 2,951 targets (13.49\%).
+        \item Retained 27,034/27,865 epochs (97.0\% across 42 files); all passed channel, montage, reference, and finite-feature checks.
+        \item Manual blink exclusions (sub-13, 14, 36) reproduced ICLabel probabilities (0.78, 0.70, 0.59) from raw data.
       \end{itemize}
     \end{column}
   \end{columns}
@@ -310,7 +308,7 @@
         \scriptsize
         \item Target $-$ standard exhibits a focal parietal maximum around Pz and CPz.
         \item Distractor $-$ standard is also predominantly parietal, with a modest relative frontal shift vs.\ targets (26/39).
-        \item Consistent with easy discrimination (5.6\% target misses, 0.27\% standard false alarms).
+        \item Plausible Polich (2007) hypothesis: low target--standard errors (5.6\% misses, 0.27\% std.\ FA; distractor FA 9.6\%), unmanipulated here.
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -320,7 +318,7 @@
         \scriptsize
         \item Target $Pz > Fz$: 39/39; oddball contrast $\ge 1.5\,\mu\text{V}$: 37/39.
         \item Independent 200--800~ms peak search: 22/39 peak within 300--500~ms; 17/39 peak later (508--748~ms).
-        \item Widening acceptance to 300--600~ms raises core pass rate to 32/39 (motivating 300--600~ms P3 features).
+        \item Secondary 300--600~ms check passes 32/39 (all 39 behaviour-compliant subjects remain in classification).
       \end{itemize}
     \end{column}
   \end{columns}
@@ -332,7 +330,7 @@
 % SLIDE 6: POLICH FRAMEWORK & DIFFERENCE WAVES (FIGURE 4)
 % ==============================================================================
 \begin{frame}{P300 framework (Polich, 2007) and difference waves}
-  \framesubtitle{Target and distractor contrasts across Fz, Cz, and Pz in an easy visual oddball task}
+  \framesubtitle{Target and distractor contrasts across Fz, Cz, and Pz in the visual oddball task}
   \begin{center}
     \includegraphics[width=0.96\linewidth,height=34mm,keepaspectratio]{grand_average_difference_waves.png}
   \end{center}
@@ -344,7 +342,7 @@
         \setlength{\itemsep}{0.6mm}
         \scriptsize
         \item P3b reflects task-relevant context updating to targets with a parietal maximum ($Pz > Fz$).
-        \item Fronto-central P3a appears mainly under difficult target--standard discrimination; easy tasks elicit a parietal distractor P3.
+        \item Fronto-central P3a is most prominent under difficult target--standard discrimination; lower perceptual difficulty can elicit a parietal distractor P3 (a hypothesis here, as difficulty was not varied).
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -385,7 +383,7 @@
       \begin{itemize}
         \setlength{\itemsep}{0.6mm}
         \scriptsize
-        \item 5-fold participant-wise GroupKFold; inside-fold StandardScaler (LDA, LR, SVM).
+        \item 5-fold participant-wise GroupKFold; inside-fold StandardScaler (LDA, LR, SVM); all 402 features retained.
       \end{itemize}
     \end{column}
     \begin{column}{0.54\textwidth}
@@ -429,7 +427,7 @@
     \end{column}
   \end{columns}
   \vspace{1mm}
-  \fignote{Pooled OOF ROC (0.968) and PR (AP 0.853) curves at 13.49\% target prevalence; 5-fold means are 0.970 and 0.865}
+  \fignote{EEGNet-8,2 (Lawhern et al., 2018): pooled OOF ROC (0.968) and PR (AP 0.853) at 13.49\% prevalence; 5-fold means 0.970 and 0.865}
 \end{frame}
 
 % ==============================================================================
@@ -460,9 +458,9 @@
   \begin{itemize}
     \setlength{\itemsep}{1.4mm}
     \scriptsize
-    \item Best overall single-trial model is \textbf{EEGNet-8,2}, reaching ROC-AUC $0.970 \pm 0.013$, average precision $0.865 \pm 0.045$, and balanced accuracy $0.903 \pm 0.021$ (sensitivity 0.880, specificity 0.927).
-    \item Best conventional models are \textbf{shrinkage-LDA} in ROC-AUC ($0.947 \pm 0.022$) and \textbf{logistic regression} in balanced accuracy ($0.875 \pm 0.037$).
-    \item At threshold 0.5 under 13.5\% target prevalence, empirical priors and calibration lower sensitivity for LDA (65.9\%), RBF SVM (62.5\%), and Random Forest (28.9\%, specificity 98.8\%); threshold-free ROC-AUC and AP are therefore the fairest ranking comparisons.
+    \item Best observed single-trial model is \textbf{EEGNet-8,2}: ROC-AUC $0.970 \pm 0.013$, AP $0.865 \pm 0.045$, and balanced accuracy $0.903 \pm 0.021$ (sensitivity 0.880, specificity 0.927) on correct trials from unseen compliant participants.
+    \item Among the 402-feature baselines, \textbf{shrinkage-LDA} leads in ROC-AUC ($0.947 \pm 0.022$) and \textbf{logistic regression} in balanced accuracy ($0.875 \pm 0.037$).
+    \item Threshold 0.5 under 13.5\% target prevalence lowers sensitivity for empirical-prior LDA (65.9\%), Platt-calibrated SVM (62.5\%), and RF (28.9\%); threshold-free ROC-AUC and AP are therefore the fairest ranking comparisons.
   \end{itemize}
   \fignote{Mean $\pm$ sample SD across 5 participant-disjoint folds (39 subjects; pooled OOF EEGNet: AUC 0.968, AP 0.853)}
 \end{frame}
@@ -471,7 +469,7 @@
 % SLIDE 10: RESEARCH QUESTION 2 (DIRECT ANSWER & CHANNEL CONTROL, FIGURE 7)
 % ==============================================================================
 \begin{frame}{Research question 2: deep learning versus machine learning}
-  \framesubtitle{Deep learning improves classification, but gain is modest due to P300 linearity}
+  \framesubtitle{EEGNet leads tested baselines, including a matched 128-channel LDA control}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.48\textwidth}
       \begin{center}
@@ -497,19 +495,88 @@
       \vspace{1mm}
       \textbf{Direct answer to research question 2}
       \begin{itemize}
-        \setlength{\itemsep}{1.1mm}
+        \setlength{\itemsep}{1.0mm}
         \scriptsize
-        \item \textbf{Yes, for the tested pipelines}: EEGNet outperforms 402-feature LDA by $+0.023$ ROC-AUC (exploratory Wilcoxon $p = 5.0 \times 10^{-10}$, 35/39 subjects) and $+0.074$ AP.
-        \item \textbf{Electrode count alone does not explain gain}: 128-channel LDA reaches 0.949 ($+0.012$ over 12-ch), leaving a $+0.021$ AUC ($+0.043$ AP) margin for EEGNet.
-        \item \textbf{Why gain is modest}: P300 behaves as a low-dimensional, largely linear spatio-temporal pattern; shrinkage LDA already captures most separable information, while EEGNet refines spatial--temporal filtering (Blankertz et al., 2011; Lotte et al., 2018).
+        \item \textbf{Yes, for the tested pipelines}: $+0.023$ ROC-AUC ($+0.074$ AP) over 402-feature LDA; higher in 35/39 subjects (median $+0.023$; exploratory Wilcoxon $p = 5.0 \times 10^{-10}$).
+        \item \textbf{Electrode count alone does not explain gain}: 128-channel LDA reaches 0.949 ($+0.012$ over 12-ch), leaving $+0.021$ AUC ($+0.043$ AP) for EEGNet.
+        \item \textbf{Plausible explanation for modest margin}: single-trial P300 variance is largely captured by regularised linear projections (Blankertz et al., 2011; Lotte et al., 2018), while temporal representation and optimisation also differ.
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 11: DISTRACTOR CONTROL & OOF SALIENCY OVERVIEW (FIGURE 8)
+% SLIDE 11: DATA-LEAKAGE VERIFICATION (VALIDATING RQ1--RQ2 SCORES)
 % ==============================================================================
+\begin{frame}{Validating classification rigor: data-leakage diagnostics}
+  \framesubtitle{Participant-disjoint isolation, training-label randomisation check, and StratifiedKFold ablation}
+  \begin{center}
+    \includegraphics[width=0.92\linewidth,height=30mm,keepaspectratio]{fig3_level2_permutation_and_ablation.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Outer-fold isolation \& label check}
+      \begin{itemize}
+        \setlength{\itemsep}{0.45mm}
+        \scriptsize
+        \item \textbf{Zero subject overlap}: 39 unique outer-test participants across 5 folds; Dummy matches chance ($0.497$ AUC, $0.134$ AP).
+        \item \textbf{Fold-isolated scaling}: inside-fold \texttt{StandardScaler} (ML) and per-fold train global SDs ($7.022\text{--}7.167\,\mu\text{V}$, EEGNet).
+        \item \textbf{Label-randomisation check}: 30 $y_{\text{train}}$ shuffles collapse LDA ($0.494$) and LR ($0.504$) to chance (0/30 approach observed).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Protocol ablation \& disclosed scope}
+      \begin{itemize}
+        \setlength{\itemsep}{0.45mm}
+        \scriptsize
+        \item Pre-split global scaling changes scores negligibly ($\Delta\text{AUC} \le 0.0001$), whereas mixing subjects (\texttt{StratifiedKFold}) inflates all models:
+        \item Nonlinear RF inflates $+0.022$ AUC / $+0.062$ AP ($+3.8$ pp BA), while cross-fold AUC SD shrinks 5--6$\times$ ($0.021\text{--}0.025 \to 0.0035\text{--}0.0049$).
+        \item Confirms participant-disjoint \texttt{GroupKFold} is essential to avoid optimistic cross-subject estimates.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.4mm}
+  \fignote{30-run training-label randomisation check and 3-protocol leakage ablation on 402 features (39 participants, 21,878 trials)}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12: OVERFITTING MITIGATION & CROSS-SUBJECT GENERALISATION
+% ==============================================================================
+\begin{frame}{Validating classification rigor: overfitting and generalisation}
+  \framesubtitle{Lowest-validation-loss checkpoint selection and 39-participant unseen test consistency}
+  \begin{center}
+    \includegraphics[width=0.95\linewidth,height=31mm,keepaspectratio]{fig1_eegnet_learning_curves.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Five-fold learning trajectories}
+      \begin{itemize}
+        \setlength{\itemsep}{0.45mm}
+        \scriptsize
+        \item Validation loss rebounds post-minimum in 5/5 target folds ($+0.0141$ to $+0.0374$); lowest-val-loss checkpoints are restored (ep.\ 39, 41, 48, 38, 32; fold~5 ES at ep.~47).
+        \item Recorded $\mathrm{val}-\mathrm{train}$ difference moves $+0.0134 \to +0.0328$ (\texttt{train()} dropout vs.\ \texttt{eval()} mode); replicated in 3/5 early-stopped distractor folds.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Unseen-subject generalisation}
+      \begin{itemize}
+        \setlength{\itemsep}{0.45mm}
+        \scriptsize
+        \item Target AUC shifts modestly from trial-stratified inner val ($0.986 \pm 0.002$) to unseen outer test ($0.970 \pm 0.013$, $-0.0165$).
+        \item Per-subject unseen AUC averages $0.975 \pm 0.033$ (median 0.985; \textbf{35/39 subjects $> 0.95$}), while binned LDA also scales from 144 to 1,536 features ($0.937 \to 0.949$).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.4mm}
+  \fignote{Five-fold training (\texttt{train()}, with dropout) and validation (\texttt{eval()}) cross-entropy loss; red dots mark restored checkpoints}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 13: DISTRACTOR CONTROL & OOF SALIENCY OVERVIEW (FIGURE 8)
+% ==============================================================================
+\renewcommand{\sectionindex}{06}
 \begin{frame}{No-button distractor control and outer-test profiles}
   \framesubtitle{Testing rare-stimulus decoding without a motor-response contrast across all five test folds}
   \begin{columns}[c,onlytextwidth]
@@ -541,7 +608,7 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 12: RESEARCH QUESTION 3 (SPATIAL SALIENCY TOPOMAPS, FIGURE 9)
+% SLIDE 14: RESEARCH QUESTION 3 (SPATIAL SALIENCY TOPOMAPS, FIGURE 9)
 % ==============================================================================
 \begin{frame}{Research question 3: outer-test gradient saliency topomaps}
   \framesubtitle{Partial physiological correspondence alongside sensorimotor, anterior, and visual sensitivity}
@@ -568,138 +635,36 @@
 \end{frame}
 
 % ==============================================================================
-% SLIDE 13: OVERFITTING VERIFICATION — LEARNING CURVES (FIGURE 10)
+% SLIDE 15: SUMMARY TABLE OF THE 3 RESEARCH QUESTIONS
 % ==============================================================================
-\begin{frame}{Overfitting verification: five-fold learning curves}
-  \framesubtitle{Pre-divergence checkpoint restoration across target and no-button distractor folds}
-  \begin{center}
-    \includegraphics[width=0.96\linewidth,height=32mm,keepaspectratio]{fig1_eegnet_learning_curves.png}
-  \end{center}
-  \vspace{-2mm}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \textbf{Target learning curves (5 outer folds)}
-      \begin{itemize}
-        \setlength{\itemsep}{0.45mm}
-        \scriptsize
-        \item Sample-to-parameter ratio: 3.75--3.86 training trials per parameter (14,748--15,168 / 3,930).
-        \item Validation loss rebounds in 5/5 folds ($+0.0141$ to $+0.0374$); weights restore at optimal pre-divergence checkpoints (ep.\ 39, 41, 48, 38, 32).
-        \item Mean $\mathrm{val}-\mathrm{train}$ gap widens $2.44\times$ ($+0.0134 \to +0.0328$); fold~5 early-stops at epoch~47.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \textbf{Distractor replication and ML scaling}
-      \begin{itemize}
-        \setlength{\itemsep}{0.45mm}
-        \scriptsize
-        \item Distractor control replicates early stopping in 3/5 folds (ep.\ 46, 42, 37; optimal ep.\ 46, 38, 31, 27, 22; gap widens $2.59\times$, $+0.0156 \to +0.0405$).
-        \item Expanding shrinkage-LDA $10\times$ from 144 to 1,536 features improves unseen-subject AUC ($0.937 \to 0.949$) and AP ($+0.047$) without overfitting.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{0.5mm}
-  \fignote{EEGNet-8,2 training vs.\ validation cross-entropy loss across all 5 outer folds (red dot = restored checkpoint; ES = early stopped)}
-\end{frame}
-
-% ==============================================================================
-% SLIDE 14: OVERFITTING & GENERALISATION — UNSEEN SUBJECTS & SCALES (FIGURE 11)
-% ==============================================================================
-\begin{frame}{Overfitting verification: unseen subjects and fold scales}
-  \framesubtitle{Inner-validation vs.\ outer-test gap, 39-participant stability, and fold-independent scaling}
-  \begin{center}
-    \includegraphics[width=0.96\linewidth,height=32mm,keepaspectratio]{fig2_validation_vs_test_and_subjects.png}
-  \end{center}
-  \vspace{-2mm}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \textbf{Validation vs.\ outer test and fold scales}
-      \begin{itemize}
-        \setlength{\itemsep}{0.45mm}
-        \scriptsize
-        \item Target AUC shifts systematically from inner val $0.986 \pm 0.002$ to unseen outer test $0.970 \pm 0.013$ ($-0.0165$; BA $0.944 \to 0.903$, $-0.040$).
-        \item Distractor AUC shifts similarly ($0.952 \to 0.926$, $-0.025$).
-        \item Training-subset global scaling SD varies across every fold (target 7.022--7.167~$\mu$V; distractor 7.031--7.182~$\mu$V), confirming test isolation.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \textbf{39-subject generalisation and caveats}
-      \begin{itemize}
-        \setlength{\itemsep}{0.45mm}
-        \scriptsize
-        \item Across all 39 unseen participants, EEGNet AUC averages $0.975 \pm 0.033$ (median 0.985), with 35/39 $> 0.95$ while retaining harder subjects (sub-07: 0.863; sub-41: 0.894).
-        \item Caveat: 15\% inner val is trial-stratified (tracks within-cohort fit; fold~5 drops $-0.041$); external dataset and multi-seed tests remain future work.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{0.5mm}
-  \fignote{(A) Inner validation vs.\ outer-test AUC; (B) sorted per-subject AUC ($N=39$); (C) independent per-fold scaling SDs ($\mu$V)}
-\end{frame}
-
-% ==============================================================================
-% SLIDE 15: DATA-LEAKAGE VERIFICATION — PERMUTATION & ABLATION (FIGURE 12)
-% ==============================================================================
-\begin{frame}{Data-leakage verification: permutation test and ablation}
-  \framesubtitle{Zero participant overlap, chance-level null scores, and StratifiedKFold inflation}
-  \begin{center}
-    \includegraphics[width=0.92\linewidth,height=31mm,keepaspectratio]{fig3_level2_permutation_and_ablation.png}
-  \end{center}
-  \vspace{-2mm}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.48\textwidth}
-      \textbf{Zero-overlap and permutation proof}
-      \begin{itemize}
-        \setlength{\itemsep}{0.45mm}
-        \scriptsize
-        \item Outer 5-fold GroupKFold has 0 overlapping subjects (39 unique test participants, 21,878 trials); Dummy hits chance ($0.497$ AUC, $0.134$ AP).
-        \item 30-permutation label shuffling collapses LDA ($0.494 \pm 0.021$ AUC, $0.139$ AP) and LR ($0.504 \pm 0.017$ AUC, $0.143$ AP) to chance ($p = 0.0323$, 0/30 exceed observed).
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \textbf{Leakage ablation (GroupKFold vs.\ Stratified)}
-      \begin{itemize}
-        \setlength{\itemsep}{0.45mm}
-        \scriptsize
-        \item Global pre-split scaling changes scores negligibly ($\Delta\text{AUC} \le 0.0001$), whereas mixing subjects across splits (39/39 overlap) inflates every model:
-        \item LDA $+0.008$ AUC / $+0.022$ AP; LR $+0.012$ / $+0.028$; nonlinear RF $+0.022$ AUC / $+0.062$ AP ($+3.8$ pp BA).
-        \item Participant leakage collapses cross-fold AUC SD 5--6$\times$ ($0.021\text{--}0.025 \to 0.0035\text{--}0.0049$), confirming GroupKFold is essential.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  \vspace{0.5mm}
-  \fignote{30-iteration label-shuffling permutation test ($N=30$) and 3-protocol ablation on 402 features (39 participants, 21,878 trials)}
-\end{frame}
-
-% ==============================================================================
-% SLIDE 16: SUMMARY TABLE OF THE 3 RESEARCH QUESTIONS
-% ==============================================================================
-\renewcommand{\sectionindex}{06}
+\renewcommand{\sectionindex}{07}
 \begin{frame}{Summary of answers to the three research questions}
-  \framesubtitle{Evidence-based synthesis of single-trial P300 classification findings}
+  \framesubtitle{Evidence-based synthesis and scope boundaries of single-trial P300 decoding}
   \begin{center}
-    \renewcommand{\arraystretch}{1.32}
+    \renewcommand{\arraystretch}{1.30}
     \scriptsize
-    \begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{46mm}}
+    \begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{47mm}}
       \toprule
-      Question & Core quantitative evidence & Neuroscientific and ML rationale \\
+      Question & Core quantitative evidence & Rationale and scope boundaries \\
       \midrule
       \textbf{RQ1: Best single-trial result} &
-      EEGNet achieves ROC-AUC $0.970 \pm 0.013$, AP $0.865 \pm 0.045$, and Bal.\ acc.\ $0.903 \pm 0.021$. Best linear baselines: shrinkage-LDA (AUC 0.947) and LR (Bal.\ acc.\ 0.875). &
-      End-to-end spatiotemporal filters learn directly from preprocessed 128-ch epochs without fixed latency-window loss. \\
+      \textbf{EEGNet-8,2}: ROC-AUC $0.970 \pm 0.013$, AP $0.865 \pm 0.045$, Bal.\ acc.\ $0.903 \pm 0.021$. Best 402-feature baselines: LDA (AUC 0.947) and LR (Bal.\ acc.\ 0.875). &
+      Evaluated on correct trials from unseen compliant subjects (offline cleaning); trial-stratified inner validation and no external dataset remain limits. \\
       \midrule
       \textbf{RQ2: Is deep learning better?} &
-      \textbf{Yes, for tested pipelines}: $+0.023$ ROC-AUC over 402-feature LDA (exploratory $p = 5.0 \times 10^{-10}$; 35/39 higher) and $+0.021$ over 128-ch LDA ($+0.043$ AP). &
-      P300 behaves as a low-dimensional, largely linear spatio-temporal pattern where shrinkage LDA captures most separable signal; EEGNet refines spatial--temporal filtering. \\
+      \textbf{Yes, for tested pipelines}: $+0.023$ ROC-AUC over 402-feature LDA (35/39 subjects higher) and $+0.021$ over matched 128-ch LDA ($+0.043$ AP). &
+      Electrode count alone does not explain gain. Plausible account for modest margin: shrinkage LDA captures most linear P300 signal; representations also differ. \\
       \midrule
       \textbf{RQ3: Are features explainable?} &
-      \textbf{Partly.} Outer-test saliency peaks at 504~ms (40.7\% in 300--600~ms), partial spatial $r = 0.253$ (Pz rank 43/128). No-button distractor reaches 0.926 ROC-AUC ($r = 0.102$). &
-      Shows stimulus decoding without a button press, while left-central target sensitivity (C1/C3), distractor anterior/visual cues (AFz/Oz), and Haufe et al.\ (2014) leave exact mechanisms open. \\
+      \textbf{Partly.} Outer-test saliency peaks at 504~ms (40.7\% in 300--600~ms), spatial $r = 0.253$ (Pz rank 43/128). No-button distractor reaches 0.926 ROC-AUC ($r = 0.102$). &
+      Demonstrates no-button rare-stimulus decoding, while C1/C3 target sensitivity, AFz/Oz distractor cues, and Haufe et al.\ (2014) leave exact mechanisms open. \\
       \bottomrule
     \end{tabularx}
   \end{center}
 \end{frame}
 
 % ==============================================================================
-% SLIDE 17: CONCLUSION
+% SLIDE 16: CONCLUSION
 % ==============================================================================
 \begin{frame}
   \centering
